@@ -1,14 +1,18 @@
+// Verified against the public Sushiro Hong Kong menu on 9 Dec 2026.
+// The public menu lists item names and prices, but does not publish item-level
+// ingredient descriptions or allergen declarations. Those fields stay explicit
+// rather than being guessed.
 export const menuData = [
-  { id:'salmon', name:'Atlantic Salmon', category:'Nigiri', price:3.5, image:'🍣', description:'Silky salmon over hand-pressed rice.', allergens:['Fish'], popular:true },
-  { id:'tuna', name:'Lean Tuna', category:'Nigiri', price:3.5, image:'🍣', description:'Clean, delicate tuna with a touch of wasabi.', allergens:['Fish'], popular:true },
-  { id:'shrimp', name:'Sweet Shrimp', category:'Nigiri', price:4, image:'🍤', description:'Tender shrimp with a bright, clean finish.', allergens:['Shellfish'], isNew:true },
-  { id:'egg', name:'Tamago', category:'Nigiri', price:3, image:'🍳', description:'Gently sweet Japanese egg omelet.', allergens:['Egg','Soy','Wheat'] },
-  { id:'roe', name:'Salmon Roe Gunkan', category:'Gunkan', price:4.5, image:'🟠', description:'Glossy salmon roe wrapped in crisp nori.', allergens:['Fish','Soy'] },
-  { id:'spicy-tuna', name:'Spicy Tuna Gunkan', category:'Gunkan', price:4, image:'🌶️', description:'Tuna, scallion and a gentle spicy kick.', allergens:['Fish','Soy'], popular:true },
-  { id:'california', name:'California Roll', category:'Rolls', price:5, image:'🥑', description:'Crab mix, avocado and cucumber rolled fresh.', allergens:['Shellfish','Egg','Soy'] },
-  { id:'veggie', name:'Garden Roll', category:'Rolls', price:4.5, image:'🥒', description:'Avocado, cucumber and sesame in seaweed.', allergens:['Sesame','Soy'], isNew:true },
-  { id:'mochi', name:'Strawberry Mochi', category:'Dessert', price:3.5, image:'🍓', description:'Soft rice cake with a strawberry heart.', allergens:['Milk'] },
-  { id:'matcha', name:'Iced Matcha', category:'Drinks', price:3, image:'🍵', description:'Earthy matcha poured over ice.', allergens:[] }
+  { id:'tamago', name:'玉子燒', category:'握壽司', price:12, image:'🍳', description:'壽司郎香港官方菜單列示品項。', allergens:['官方公開菜單未列明'], popular:true },
+  { id:'tuna', name:'吞拿魚', category:'握壽司', price:12, image:'🍣', description:'壽司郎香港官方菜單列示品項。', allergens:['官方公開菜單未列明'], popular:true },
+  { id:'salmon-belly', name:'三文魚腩', category:'握壽司', price:12, image:'🍣', description:'壽司郎香港官方菜單列示品項。', allergens:['官方公開菜單未列明'], popular:true },
+  { id:'sweet-shrimp', name:'甜蝦軍艦', category:'軍艦・卷物', price:12, image:'🍤', description:'壽司郎香港官方菜單列示品項。', allergens:['官方公開菜單未列明'] },
+  { id:'tuna-gunkan', name:'蔥花吞拿魚軍艦', category:'軍艦・卷物', price:12, image:'🍣', description:'壽司郎香港官方菜單列示品項。', allergens:['官方公開菜單未列明'], popular:true },
+  { id:'avocado-roll', name:'炸蝦牛油果卷', category:'軍艦・卷物', price:12, image:'🥑', description:'壽司郎香港官方菜單列示品項。', allergens:['官方公開菜單未列明'] },
+  { id:'cucumber-roll', name:'青瓜卷', category:'軍艦・卷物', price:12, image:'🥒', description:'壽司郎香港官方菜單列示品項。', allergens:['官方公開菜單未列明'] },
+  { id:'scallop', name:'日本產原隻帆立貝', category:'嚴選二貫', price:27, image:'🦪', description:'壽司郎香港官方菜單列示品項。', allergens:['官方公開菜單未列明'], isNew:true },
+  { id:'tuna-toro', name:'特選大吞拿魚腩', category:'嚴選二貫', price:27, image:'🍣', description:'壽司郎香港官方菜單列示品項。', allergens:['官方公開菜單未列明'], isNew:true },
+  { id:'pudding', name:'壽司郎經典布甸', category:'甜品・飲料', price:22, image:'🍮', description:'壽司郎香港官方菜單列示品項。', allergens:['官方公開菜單未列明'] }
 ];
 
 export const storeData = [
