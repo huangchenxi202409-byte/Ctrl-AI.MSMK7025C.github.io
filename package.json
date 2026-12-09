@@ -1,0 +1,7 @@
+{
+  "name": "sushiro-roll-redesign",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node serve.mjs", "build": "node --check src/main.js && node --check src/game/sushi-game.js && node --check src/components/menu.js && node --check src/components/stores.js", "preview": "node serve.mjs" }
+}
