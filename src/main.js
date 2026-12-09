@@ -1,4 +1,3 @@
-import './styles/main.css';
 import { menuData, newsData } from './data/content.js';
 import { logo } from './components/icons.js';
 import { plateMarkup, plateInteractions } from './components/plates.js';
