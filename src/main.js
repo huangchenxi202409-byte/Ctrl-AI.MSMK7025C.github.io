@@ -1,4 +1,5 @@
-import { menuData, newsData } from './data/content.js';
+import { menuData } from './data/content.js';
+import { translations, localizedItem } from './data/i18n.js';
 import { logo } from './components/icons.js';
 import { plateMarkup } from './components/plates.js';
 import { renderMenuShowcase } from './components/menu.js';
@@ -6,26 +7,14 @@ import { renderStoreShowcase } from './components/stores.js';
 
 const app = document.querySelector('#app');
 const featured = menuData.slice(0, 6);
+let language = localStorage.getItem('sushiro-language') === 'zh' ? 'zh' : 'en';
 
-const nav = () => `<header class="site-header">
-  <a class="brand" href="#top" aria-label="Sushiro Hong Kong">${logo()}</a>
-  <nav aria-label="Primary navigation"><a href="#menu">Menu</a><a href="#locations">Locations</a><a href="#news">News</a><a href="#about">About</a></nav>
-  <a class="header-cta" href="#locations">Book a table</a>
-</header>`;
+function nav(t) { return `<header class="site-header"><a class="brand" href="#top" aria-label="Sushiro Hong Kong">${logo()}</a><nav aria-label="Primary navigation"><a href="#menu">${t.nav.menu}</a><a href="#locations">${t.nav.locations}</a><a href="#news">${t.nav.news}</a><a href="#about">${t.nav.about}</a></nav><a class="header-cta" href="#locations">${t.nav.book}</a><button class="language-toggle" type="button" aria-label="Change language">${t.nav.lang}</button></header>`; }
+function hero(t) { return `<section class="hero real-sushi-hero" id="top"><div class="hero-copy"><p class="overline">${t.hero.overline}</p><h1>${t.hero.title}</h1><p>${t.hero.body}</p><div class="button-row"><a class="btn btn-primary" href="#menu">${t.hero.menu}</a><a class="btn btn-outline" href="#locations">${t.hero.store}</a></div></div><div class="hero-sushi-stage" aria-label="Salmon nigiri on a ceramic plate"><div class="hero-sushi-shadow"></div><div class="hero-sushi-photo" role="img" aria-label="Salmon nigiri"></div></div></section>`; }
+function conveyor(t) { return `<section class="conveyor-section" aria-label="Sushi conveyor belt"><div class="conveyor-intro"><p class="overline">${t.conveyor.overline}</p><h2>${t.conveyor.title}</h2><p>${t.conveyor.body}</p></div><div class="conveyor-shell"><div class="conveyor-rail" aria-hidden="true"></div><div class="conveyor-window"><div class="conveyor-runner">${[...featured,...featured].map(raw=>plateMarkup(localizedItem(raw,t),'conveyor-plate',t)).join('')}</div></div><div class="conveyor-lip conveyor-lip-top" aria-hidden="true"></div><div class="conveyor-lip conveyor-lip-bottom" aria-hidden="true"></div></div></section>`; }
+function about(t) { return `<section class="about-band" id="about"><div><p class="overline">${t.about.overline}</p><h2>${t.about.title}</h2></div><p>${t.about.body}</p></section>`; }
+function news(t) { return `<section class="news-tease section" id="news"><div class="section-title"><p class="overline">${t.news.overline}</p><h2>${t.news.title}</h2></div><div class="news-row">${t.newsData.map((n,i)=>`<article><div class="news-cover news-cover-${i+1}" aria-hidden="true"></div><p class="overline">${n[1]}</p><h3>${n[0]}</h3><p>${n[2]}</p></article>`).join('')}</div></section>`; }
+function footer(t) { return `<footer><div class="brand">${logo()}</div><p>${t.footer}</p><div><a href="#menu">${t.nav.menu}</a><a href="#locations">${t.nav.locations}</a><a href="#news">${t.nav.news}</a><a href="#about">${t.nav.about}</a></div></footer>`; }
 
-const hero = () => `<section class="hero real-sushi-hero" id="top">
-  <div class="hero-copy"><p class="overline">Sushiro Hong Kong</p><h1>Sushi that keeps<br>the good times rolling.</h1><p>新鮮壽司、明亮風味，和每一次圍桌而坐的好心情。</p><div class="button-row"><a class="btn btn-primary" href="#menu">Explore the menu</a><a class="btn btn-outline" href="#locations">Find a store</a></div></div>
-  <div class="hero-sushi-stage" aria-label="Salmon nigiri on a ceramic plate"><div class="hero-sushi-shadow"></div><div class="hero-sushi-photo" role="img" aria-label="真實風格的三文魚壽司"></div></div>
-</section>`;
-
-const conveyor = () => `<section class="conveyor-section" aria-label="Sushi conveyor belt">
-  <div class="conveyor-intro"><p class="overline">Guest favorites</p><h2>人氣壽司，正在送來。</h2><p>把游標停在盤子上，即可查看壽司郎香港菜單資料。</p></div>
-  <div class="conveyor-shell"><div class="conveyor-rail" aria-hidden="true"></div><div class="conveyor-window"><div class="conveyor-runner">${[...featured, ...featured].map(item => plateMarkup(item, 'conveyor-plate')).join('')}</div></div><div class="conveyor-lip conveyor-lip-top" aria-hidden="true"></div><div class="conveyor-lip conveyor-lip-bottom" aria-hidden="true"></div></div>
-</section>`;
-
-const about = () => `<section class="about-band" id="about"><div><p class="overline">About Sushiro</p><h2>每一碟，都是剛好的好味道。</h2></div><p>以回轉壽司的輕快節奏，把多款壽司、軍艦、卷物與甜品送到餐桌前；菜單與店舖資料依香港官方公開資訊整理。</p></section>`;
-
-const news = () => `<section class="news-tease section" id="news"><div class="section-title"><p class="overline">From the belt</p><h2>活動消息。</h2></div><div class="news-row">${newsData.map((n, i) => `<article><div class="news-cover news-cover-${i + 1}" aria-hidden="true"></div><p class="overline">${n.date}</p><h3>${n.title}</h3><p>${n.summary}</p></article>`).join('')}</div></section>`;
-const footer = () => `<footer><div class="brand">${logo()}</div><p>網站為設計展示。菜單名稱與價格按壽司郎香港公開菜單整理；供應內容以店舖公布為準。</p><div><a href="#menu">Menu</a><a href="#locations">Locations</a><a href="#news">News</a><a href="#about">About</a></div></footer>`;
-
-app.innerHTML = `${nav()}<main>${hero()}${conveyor()}${about()}${renderMenuShowcase()}${renderStoreShowcase()}${news()}</main>${footer()}`;
+function render() { const t=translations[language]; document.documentElement.lang=language === 'en' ? 'en' : 'zh-HK'; app.innerHTML=`${nav(t)}<main>${hero(t)}${conveyor(t)}${about(t)}${renderMenuShowcase(t)}${renderStoreShowcase(t)}${news(t)}</main>${footer(t)}`; app.querySelector('.language-toggle').addEventListener('click',()=>{language=language === 'en' ? 'zh' : 'en';localStorage.setItem('sushiro-language',language);render();}); }
+render();
