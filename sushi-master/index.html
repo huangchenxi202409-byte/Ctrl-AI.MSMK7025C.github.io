@@ -108,11 +108,7 @@ const badges=[
  ['hidden','月見來客','通過第 25 關，解鎖吞拿魚海獺・月見客',s=>s.level>=26],
  ['master','金牌店長','通過第 30 關',s=>s.records[30]?.stars>=1]
 ];
-</script><script>const characterSources={"bear":"./characters/bear.png","chick":"./characters/chick.png","rabbit":"./characters/rabbit.png","otter":"./characters/otter.png"};
-const characterImages=Object.fromEntries(Object.entries(characterSources).map(([role,src])=>{
- const image=new Image();image.src=src;return [role,image];
-}));
-const dakkoRoles=['bear','chick','rabbit','rabbit','otter','bear','otter'];
+</script><script>const dakkoRoles=['bear','chick','rabbit','rabbit','otter','bear','otter'];
 const ink='#683a2f';
 function shape(c,x,y,w,h,r,fill,stroke=ink,lw=2){
  c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();
@@ -184,43 +180,73 @@ function food(c,id,x,y,s=1){
 }
 function animal(c,index,mood,x,y,s=1,chef=false){
  c.save();c.translate(x,y);c.scale(s,s);
- const color=customers[index][5], sharp=[1,3,5].includes(index);
- const image=characterImages[dakkoRoles[index]];
- if(image?.naturalWidth){
-  oval(c,60,108,40,7,'#53281e32',null);
-  if(mood==='hurry'||mood==='angry'){c.translate(15,0);c.rotate(.10);c.translate(-12,-4)}
-  const ratio=Math.min(105/image.naturalWidth,103/image.naturalHeight);
-  const width=image.naturalWidth*ratio,height=image.naturalHeight*ratio;
-  c.drawImage(image,60-width/2,105-height,width,height);
-  if(chef){
-   shape(c,42,6,37,11,5,'#fff6dd');shape(c,44,14,33,7,2,'#b7423c');
-  }
-  c.restore();return;
+ const role=dakkoRoles[index],edge='#30221f',white='#fffdf7';
+ const otter=role==='otter',rabbit=role==='rabbit',bear=role==='bear',chick=role==='chick';
+ const coat=otter?'#fff6e8':white;
+ const salmon=['#fa8d37','#f06515'],tuna=['#f44640','#ca101e'],egg=['#ffe33e','#f6bf15'],prawn=['#ffb1be','#e56886'];
+ const sushi=otter?tuna:rabbit?prawn:bear?salmon:egg;
+ oval(c,60,111,36,5,'#492a2440',null);
+ if(otter){
+  c.save();c.translate(86,88);c.rotate(-.63);
+  oval(c,7,7,9,22,coat,edge,2.7);c.restore();
  }
- oval(c,60,108,43,8,'#53281e35',null);
- shape(c,32,72,56,34,14,index===1?'#668879':index===5?'#a83d35':'#b4483b');
- shape(c,46,79,28,24,6,'#fae7bc');
- if(index===2){oval(c,43,23,9,22,color);oval(c,75,23,9,22,color);oval(c,43,20,4,14,'#df9aab',null);oval(c,75,20,4,14,'#df9aab',null)}
- else if(sharp){for(const a of [29,90]){c.beginPath();c.moveTo(a-12,52);c.lineTo(a-4,18);c.lineTo(a+16,43);c.closePath();c.fillStyle=color;c.fill();c.lineWidth=2;c.strokeStyle=ink;c.stroke()}}
- else{oval(c,29,40,13,13,color);oval(c,89,40,13,13,color);oval(c,29,40,6,6,'#df937e',null);oval(c,89,40,6,6,'#df937e',null)}
- oval(c,60,62,42,32,gradient(c,31,62,color,'#cb896b'));
- oval(c,59,72,31,16,'#fff0d0',null);
- oval(c,35,70,7,4,'#e98678',null);oval(c,84,70,7,4,'#e98678',null);
- if(mood==='happy'){line(c,[[40,59],[44,55],[49,59]],ink,3);line(c,[[70,59],[74,55],[79,59]],ink,3)}
- else{oval(c,44,59,2.7,4,ink,null);oval(c,74,59,2.7,4,ink,null)}
- if(mood==='angry'||mood==='hurry'){line(c,[[39,50],[49,54]],ink,2.5);line(c,[[69,54],[79,50]],ink,2.5)}
- oval(c,59,68,4,2.6,ink,null);
- if(mood==='happy')oval(c,59,76,5,4,'#9a443a',null);
- else line(c,mood==='angry'?[[54,78],[59,75],[64,78]]:[[53,75],[59,78],[65,75]],ink,2);
+ if(chick){line(c,[[43,97],[43,107],[35,110]],edge,5.8);line(c,[[70,97],[70,107],[79,110]],edge,5.8);
+  line(c,[[43,98],[43,107],[35,110]],'#f8bd31',3);line(c,[[70,98],[70,107],[79,110]],'#f8bd31',3);
+ }else{
+  oval(c,44,103,12,7,coat,edge,2.7);oval(c,73,103,12,7,coat,edge,2.7);
+ }
+ oval(c,59,78,30,27,coat,edge,2.7);
+ if(rabbit){
+  for(const [ear,angle] of [[43,-.30],[72,.26]]){
+   c.save();c.translate(ear,21);c.rotate(angle);
+   oval(c,0,0,8,18,white,edge,2.7);oval(c,0,-2,3,11,'#f1a5b0',null);c.restore();
+  }
+ }else if(!chick){
+  oval(c,32,35,9,10,coat,edge,2.7);oval(c,84,35,9,10,coat,edge,2.7);
+  oval(c,32,35,4,5,otter?'#e1a679':'#e7b894',null);oval(c,84,35,4,5,otter?'#e1a679':'#e7b894',null);
+ }
+ oval(c,58,49,34,25,coat,edge,2.7);
+ if(chick){
+  oval(c,62,24,4,6,'#e24b3e',edge,2);oval(c,56,26,4,6,'#e24b3e',edge,2);oval(c,66,27,4,4,'#e24b3e',edge,2);
+ }
+ oval(c,39,54,5,2.6,rabbit?'#f292a2':'#f1b49d',null);
+ oval(c,77,54,5,2.6,rabbit?'#f292a2':'#f1b49d',null);
+ if(mood==='happy'){
+  line(c,[[42,47],[45,44],[48,47]],edge,2.5);line(c,[[68,47],[71,44],[74,47]],edge,2.5);
+ }else{
+  oval(c,45,47,2.2,3.3,edge,null);oval(c,71,47,2.2,3.3,edge,null);
+ }
+ if(mood==='angry'||mood==='hurry'){
+  line(c,[[41,39],[49,42]],edge,2);line(c,[[67,42],[75,39]],edge,2);
+ }
+ if(chick){
+  oval(c,58,55,9,6,'#ffda51',edge,2);line(c,[[52,55],[64,55]],edge,1.2);
+ }else{
+  oval(c,58,53,3.5,2.2,edge,null);
+  line(c,mood==='angry'?[[52,61],[58,57],[64,61]]:[[53,57],[58,60],[63,57]],edge,1.8);
+  if(otter)for(const side of [-1,1])for(let i=0;i<2;i++)line(c,[[58+side*14,55+i*3],[58+side*19,53+i*4]],edge,1);
+ }
+ shape(c,30,75,56,23,9,'#fff8e7',edge,2.7);
+ for(let i=0;i<7;i++)oval(c,34+i*7,90+(i%2)*3,2,1,'#d9c5a2',null);
+ if(rabbit){
+  line(c,[[79,78],[89,68],[96,68],[91,77],[98,81],[89,83]],edge,7);
+  line(c,[[79,78],[89,68],[96,68],[91,77],[98,81],[89,83]],'#e16d84',3);
+ }
+ shape(c,26,67,64,20,7,gradient(c,67,20,...sushi),edge,2.7);
+ if(chick){
+  shape(c,52,66,11,23,2,'#3e5041',edge,1.6);
+ }else{
+  for(let i=0;i<5;i++)line(c,[[34+i*10,70],[38+i*10,76],[39+i*10,82]],rabbit?'#fff2ec':otter?'#ff8176':'#ffbd75',2.6);
+ }
+ oval(c,30,81,7,6,coat,edge,2.2);oval(c,85,81,7,6,coat,edge,2.2);
  if(chef){
-  shape(c,26,27,67,12,4,'#fff6dd');shape(c,27,14,64,18,8,'#fff3d8');
-  oval(c,37,16,12,9,'#fff5de',null);oval(c,60,12,13,10,'#fff5de',null);oval(c,83,16,11,9,'#fff5de',null);
-  shape(c,28,28,63,8,3,'#cd5144',null);
+  shape(c,37,27,43,10,4,'#fff9ee',edge,2);
+  oval(c,48,24,11,8,white,edge,2);oval(c,67,23,13,9,white,edge,2);
+  shape(c,38,30,41,7,2,'#bf3935',edge,1.6);
  }else if(index===5){
-  line(c,[[46,37],[44,23],[53,28],[60,19],[66,28],[76,23],[74,37],[46,37]],'#8d552a',4);
-  shape(c,46,32,28,6,2,'#f6d176',null);
- }else food(c,index===4?'roe':index===2?'egg':'salmon',40,14,.46);
- if(index===3){oval(c,99,82,15,12,'#eebc9f');oval(c,95,81,1.6,2,ink,null);oval(c,104,81,1.6,2,ink,null)}
+  line(c,[[45,30],[43,18],[50,23],[58,15],[66,23],[75,18],[72,30],[45,30]],edge,4);
+  shape(c,45,24,27,6,2,'#f5c84d',edge,1.5);
+ }
  c.restore();
 }
 function sprite(id){
