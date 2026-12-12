@@ -58,7 +58,7 @@ function pickup(){
 }
 const recipes=[['玉子燒','玉子',2],['吞拿魚壽司','吞拿魚',0],['三文魚壽司','三文魚',3],['赤蝦壽司','赤蝦',1]];
 function gameView(){
- const title='<div class="intro"><h1>遊戲大廳</h1><p>30 秒出餐挑戰・先取醋飯，再選配料，最後按出餐。答對一單得 100 分。</p></div>';
+ const title='<div class="intro"><h1>遊戲大廳</h1><p>30 秒出餐挑戰・先取醋飯，再選配料，最後按出餐。答對一單得 100 分。</p></div><section class="arena"><div class="host"><h3>壽司郎の一日店長</h3><p>做壽司、接待客人，挑戰 30 個營業關卡。</p></div><a class="primary" style="display:inline-block;text-decoration:none" href="./sushi-master/">開始營業 ›</a></section>';
  if(!game||game.finished)return title+'<section class="arena"><div class="host">'+mascot(0)+'<h3>'+(game?'本輪得分 '+game.score+'・完成 '+game.orders+' 單':'壽司出餐挑戰')+'</h3></div><button class="primary" data-game="start">'+(game?'再玩一局':'開始挑戰')+'</button></section>';
  const recipe=recipes[game.recipe];
  return title+'<section class="arena"><div class="score"><span>剩餘 <span id="seconds">'+remaining()+'</span> 秒</span><span>得分 '+game.score+'</span><span>完成 '+game.orders+' 單</span></div><div class="order">'+mascot(recipe[2])+'待製作 <strong>'+recipe[0]+'</strong><br>醋飯 ＋ '+recipe[1]+'</div><div class="actions">'+['醋飯','玉子','吞拿魚','三文魚','赤蝦'].map(v=>'<button class="ingredient" data-ingredient="'+v+'">'+v+'</button>').join('')+'</div><p class="prep" role="status">'+(game.message||'料理台　'+(game.prep.join(' ＋ ')||'等待備料'))+'</p><div class="actions"><button class="primary" data-game="serve">出餐</button><button class="secondary" data-game="clear">清空料理台</button></div></section>';
