@@ -1,3 +1,8 @@
+const characterSources=/*CHARACTERS*/{};
+const characterImages=Object.fromEntries(Object.entries(characterSources).map(([role,src])=>{
+ const image=new Image();image.src=src;return [role,image];
+}));
+const dakkoRoles=['bear','chick','rabbit','rabbit','otter','bear','otter'];
 const ink='#683a2f';
 function shape(c,x,y,w,h,r,fill,stroke=ink,lw=2){
  c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();
@@ -22,7 +27,14 @@ function food(c,id,x,y,s=1){
   shape(c,8,18,64,23,10,gradient(c,18,23,...colors));
   for(let i=0;i<5;i++)line(c,[[16+11*i,23],[21+11*i,27],[24+11*i,34]],stripe,2);
  };
- if(['salmon','tuna','shrimp','egg','seared'].includes(id)){
+ if(id.startsWith('raw-')){
+  const key=id.slice(4), colors={salmon:['#ffb382','#e9604b'],tuna:['#ed8291','#bd3a57'],shrimp:['#fff0d5','#ee8a73'],egg:['#ffe69a','#e9a72d']};
+  if(colors[key]){
+   c.translate(2,10);fish(colors[key],key==='tuna'?'#f8a3a1':'#fff0c7');
+   if(key==='shrimp')line(c,[[58,28],[69,20],[72,23]],'#cf6452',6);
+  }else if(key==='rice'){rice(29)}
+  else food(c,key,0,0);
+ }else if(['salmon','tuna','shrimp','egg','seared'].includes(id)){
   rice(); const colors={salmon:['#ffb382','#e9604b'],tuna:['#ed8291','#bd3a57'],shrimp:['#fff0d5','#ee8a73'],egg:['#ffe69a','#e9a72d'],seared:['#e89559','#b65035']};
   fish(colors[id],id==='tuna'?'#f8a3a1':'#fff0c7');
   if(id==='egg')shape(c,34,17,12,37,4,'#37574d');
@@ -63,6 +75,18 @@ function food(c,id,x,y,s=1){
 function animal(c,index,mood,x,y,s=1,chef=false){
  c.save();c.translate(x,y);c.scale(s,s);
  const color=customers[index][5], sharp=[1,3,5].includes(index);
+ const image=characterImages[dakkoRoles[index]];
+ if(image?.naturalWidth){
+  oval(c,60,108,40,7,'#53281e32',null);
+  if(mood==='hurry'||mood==='angry'){c.translate(15,0);c.rotate(.10);c.translate(-12,-4)}
+  const ratio=Math.min(105/image.naturalWidth,103/image.naturalHeight);
+  const width=image.naturalWidth*ratio,height=image.naturalHeight*ratio;
+  c.drawImage(image,60-width/2,105-height,width,height);
+  if(chef){
+   shape(c,42,6,37,11,5,'#fff6dd');shape(c,44,14,33,7,2,'#b7423c');
+  }
+  c.restore();return;
+ }
  oval(c,60,108,43,8,'#53281e35',null);
  shape(c,32,72,56,34,14,index===1?'#668879':index===5?'#a83d35':'#b4483b');
  shape(c,46,79,28,24,6,'#fae7bc');
@@ -149,4 +173,25 @@ function scene(c,home,t){
  }
  c.restore();
  animal(c,3,'happy',877,487+Math.sin(t*2)*3,1.19);
+}
+
+function prepArt(bench){
+ const canvas=document.createElement('canvas');canvas.width=170;canvas.height=95;canvas.setAttribute('aria-hidden','true');
+ const c=canvas.getContext('2d');
+ shape(c,11,17,148,68,18,'#9c6646','#75462f',3);
+ shape(c,9,10,152,68,18,gradient(c,10,68,'#ffdfad','#d79b67'),'#805036',3);
+ for(let y=24;y<72;y+=13)line(c,[[19,y],[147,y]],'#9c623844',2);
+ oval(c,145,26,5,5,'#a66b47');
+ const done=candidates([...bench.seq,'plate'])[0];
+ if(bench.burned){food(c,'fried',42,6,1.05);shape(c,62,35,45,15,7,'#543c32bb',null)}
+ else if(done)food(c,done,38,5,1.14);
+ else {
+  const visual=bench.seq.filter(id=>!['fryer','torch','brewer','take','roll','cut'].includes(id)).slice(-5);
+  if(!visual.length){c.setLineDash([4,5]);oval(c,80,43,34,19,'#fff3d43b','#a66b47',2);c.setLineDash([])}
+  visual.forEach((id,i)=>{
+   const x=43+(i-(visual.length-1)/2)*9,y=6+(visual.length-i-1)*4;
+   food(c,'raw-'+id,x,y,.92);
+  });
+ }
+ return canvas;
 }

@@ -144,11 +144,11 @@ function achievements(){
  });
 }
 function instructions(el,tutorial=false){
- el.append(make('p','','看客人頭上的訂單。依次點擊醋飯、三文魚，再按「放上傳送帶」。'));
- el.append(make('p','','點選傳送帶上的成品，再點客人即可交付。也可以把成品拖到客人身上，或把食材拖到料理台。'));
+ el.append(make('p','','看客人頭上的壽司圖示。把醋飯拖到木砧板，再把三文魚拖到同一塊板上。'));
+ el.append(make('p','','把砧板上的成品拖到空餐盤，再把盤子拖給點餐的客人。拿起料理後，亮起的位置可以放下。'));
  el.append(make('p','','準時完成整張訂單可獲得小費及連擊。送錯、丟棄料理或超時會影響收入或連擊。'));
  el.append(make('p','','一星需達到營業額目標。二星需同時完成關卡任務，三星還需達到更高營業額。'));
- if(tutorial!==true)el.append(make('p','','炙燒與熱茶需等待設備完成。炸蝦煮好後有 4 秒取出時間。暫停會凍結營業時間和所有料理計時。'));
+ if(tutorial!==true)el.append(make('p','','把料理拖到炙燒爐、炸鍋或茶飲機即可開始烹調。炸蝦煮好後有 4 秒取出時間。也可以點選食材和餐盤操作。'));
 }
 function requestStart(id){
  if(id>player.level)return;
@@ -274,7 +274,7 @@ function fillIngredients(){
  for(const [key,label] of Object.entries(labels)){
   if(!available.has(key))continue;
   const b=button(label,()=>step(key));
-  b.dataset.ingredient=key;b.prepend(sprite(key));
+  b.dataset.ingredient=key;b.prepend(sprite(['rice','salmon','tuna','shrimp','egg'].includes(key)?'raw-'+key:key));
   if(up(key))b.append(make('b','','Lv'+up(key)));
   row.append(b);
  }
@@ -286,17 +286,22 @@ function stepsFor(b){
  if(b.burned)return '炸蝦燒焦了，請丟棄';
  const ids=candidates(b.seq);
  if(!ids.length)return '食材順序不符，請丟棄這份料理';
- const prev=b.seq.map(key=>labels[key]).join(' → ');
+ const ready=candidates([...b.seq,'plate'])[0];
+ if(ready)return '把'+R[ready][0]+'拖到空餐盤';
  const next=[...new Set(ids.map(id=>labels[R[id][2][b.seq.length]]))].join('／');
- return prev?prev+' ｜ 下一步：'+next:'看準訂單，點選食材開始製作';
+ return b.seq.length?'下一步 · '+next:'把食材拖到砧板';
 }
 function renderBenches(){
  const area=$('benches');area.replaceChildren();
  run.benches.forEach((b,i)=>{
   const last=b.seq.at(-1);
   const name=b.burned?'燒焦':b.job?(b.job.done?'待取出':labels[b.job.type]+'中'):last?labels[last]:'空料理台';
-  const btn=button((i+1)+' · '+name,()=>{run.bench=i;run.selected=-1;renderBenches();renderPlates()});
+  const btn=button('',()=>{run.bench=i;run.selected=-1;renderBenches();renderPlates()});
+  const finished=!b.job&&!b.burned&&candidates([...b.seq,'plate'])[0];
+  btn.append(prepArt(b),make('span','bench-caption',finished?'可裝盤':name));
+  btn.setAttribute('aria-label','砧板 '+(i+1)+' · '+(finished?R[finished][0]+'可裝盤':name));
   btn.className=i===run.bench?'selected':'';
+  if(finished)btn.classList.add('dish-ready');
   if(b.job)btn.classList.add({torch:'cooking-fire',fryer:'cooking-fryer',brewer:'cooking-steam'}[b.job.type]||'preparing');
   btn.dataset.bench=i;area.append(btn);
  });
@@ -304,7 +309,7 @@ function renderBenches(){
 }
 function refreshHint(){
  const b=run.benches[run.bench];
- const desc=run.tutor&&run.selected>=0?'已選取成品 · 點客人交付':stepsFor(b);
+ const desc=run.tutor&&run.selected>=0?'把餐盤拖給點餐的客人':stepsFor(b);
  if($('steps').textContent!==desc)$('steps').textContent=desc;
  const expected=run.tutor&&!b.job?R.salmon[2][b.seq.length]:null;
  $('ingredients').querySelectorAll('[data-ingredient]').forEach(btn=>btn.classList.toggle('hint',btn.dataset.ingredient===expected&&run.selected<0));
@@ -312,14 +317,14 @@ function refreshHint(){
 function renderPlates(){
  const area=$('plates');area.replaceChildren();
  run.plates.forEach((id,i)=>{
-  const b=button('',()=>selectPlate(i));b.dataset.plate=i;b.disabled=!id;
+  const b=button('',()=>selectPlate(i));b.dataset.plate=i;if(!id)b.classList.add('empty-plate');
   b.setAttribute('aria-label',id?R[id][0]+' 成品':'空餐盤');
   if(run.selected===i)b.classList.add('selected');
   b.append(sprite(id||'plate'));area.append(b);
  });
 }
 function selectPlate(i){if(!active()||!run.plates[i])return;run.selected=run.selected===i?-1:i;renderPlates();refreshHint();sound('click')}
-function step(key){
+function step(key,plateIndex){
  if(!active())return;
  const b=run.benches[run.bench];
  if(b.burned){notice('請先丟棄燒焦的料理');return}
@@ -327,8 +332,8 @@ function step(key){
  const next=[...b.seq,key], valid=candidates(next);
  if(key==='plate'){
   if(!valid.length){notice('料理尚未完成，請依食譜製作');sound('miss');return}
-  const slot=run.plates.indexOf(null);
-  if(slot<0){notice('傳送帶已滿，請先交付料理');return}
+  const slot=plateIndex??run.plates.indexOf(null);
+  if(slot<0||run.plates[slot]){notice('傳送帶已滿，請先交付料理');return}
   run.plates[slot]=valid[0];run.benches[run.bench]=newBench();
   run.selected=slot;
   renderBenches();renderPlates();$('plates').children[slot].classList.add('ready');
@@ -479,21 +484,44 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&active())$
 function endDrag(){
  if(!drag)return;
  drag.ghost?.remove();drag=null;document.body.classList.remove('dragging');
+ document.querySelectorAll('.drop-hint').forEach(el=>el.classList.remove('drop-hint'));
 }
 let blockClickUntil=0;
+function dragTargets(el){
+ if(el.dataset.ingredient)return [...$('benches').children];
+ if(el.dataset.plate!==undefined){
+  const dish=run.plates[+el.dataset.plate];
+  return [...$('guests').children].filter(btn=>run.guests[+btn.dataset.guest]?.orders.includes(dish));
+ }
+ const bench=run.benches[+el.dataset.bench];
+ if(bench.burned)return [$('trash')];
+ if(bench.job?.type==='fryer'&&bench.job.done)return [...document.querySelectorAll('[data-ingredient="take"]')];
+ if(bench.job)return [];
+ const targets=[...document.querySelectorAll('[data-ingredient]')].filter(btn=>
+  ['torch','brewer','fryer'].includes(btn.dataset.ingredient)&&candidates([...bench.seq,btn.dataset.ingredient]).length);
+ if(candidates([...bench.seq,'plate']).length)targets.push(...document.querySelectorAll('.empty-plate'));
+ return targets;
+}
 document.addEventListener('pointerdown',e=>{
  if(!active()||e.button!==0)return;
  const el=e.target.closest('[data-ingredient],[data-bench],[data-plate]');
  if(!el||el.disabled)return;
- const id=el.dataset.ingredient||(el.dataset.plate!==undefined?run.plates[+el.dataset.plate]:null);
- if(!id&&el.dataset.bench===undefined)return;
+ const index=el.dataset.bench;
+ const bench=index!==undefined?run.benches[+index]:null;
+ let id=el.dataset.ingredient;
+ if(el.dataset.plate!==undefined)id=run.plates[+el.dataset.plate];
+ if(bench?.seq.length)id=candidates([...bench.seq,'plate'])[0]||'raw-'+bench.seq.at(-1);
+ if(!id)return;
+ if(el.dataset.ingredient&&['rice','salmon','tuna','shrimp','egg'].includes(id))id='raw-'+id;
  drag={el,id,pointer:e.pointerId,x:e.clientX,y:e.clientY};
 });
 document.addEventListener('pointermove',e=>{
  if(!drag||drag.pointer!==e.pointerId)return;
  if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){
-  drag.ghost=sprite(drag.id||'plate');drag.ghost.className='drag-ghost';document.body.append(drag.ghost);
+  drag.ghost=sprite(drag.id);drag.ghost.className='drag-ghost';document.body.append(drag.ghost);
   document.body.classList.add('dragging');
+  dragTargets(drag.el).forEach(el=>el.classList.add('drop-hint'));
+  $('trash').classList.toggle('drop-hint',drag.el.dataset.ingredient===undefined);
  }
  if(drag.ghost){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px'}
 });
@@ -502,8 +530,8 @@ document.addEventListener('pointerup',e=>{
  const {el,ghost}=drag;endDrag();
  if(!ghost||!active())return;
  blockClickUntil=performance.now()+80;
- const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-guest],[data-bench],#trash');
- if(!target)return;
+ const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-guest],[data-bench],[data-plate],[data-ingredient],#trash');
+ if(!target||target===el)return;
  if(el.dataset.ingredient&&target.dataset.bench!==undefined){
   run.bench=+target.dataset.bench;step(el.dataset.ingredient);renderBenches();
  }else if(el.dataset.plate!==undefined){
@@ -511,8 +539,11 @@ document.addEventListener('pointerup',e=>{
   if(target.id==='trash')discard();
   else if(target.dataset.guest!==undefined)serve(+target.dataset.guest);
   renderPlates();
- }else if(el.dataset.bench!==undefined&&target.id==='trash'){
-  run.bench=+el.dataset.bench;run.selected=-1;discard();
+ }else if(el.dataset.bench!==undefined){
+  run.bench=+el.dataset.bench;run.selected=-1;
+  if(target.id==='trash')discard();
+  else if(target.dataset.plate!==undefined)step('plate',+target.dataset.plate);
+  else if(['torch','brewer','fryer','take'].includes(target.dataset.ingredient))step(target.dataset.ingredient);
  }
 });
 document.addEventListener('pointercancel',endDrag);
