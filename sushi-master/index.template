@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a52b25"><title>壽司郎の一日店長</title>
+<style>/*CSS*/</style></head>
+<body>
+<div id="shell">
+ <header class="top"><a id="lobby" href="../#game">‹ 遊戲大廳</a><div class="brand"><span>壽司郎</span><small>SUSHIRO</small></div><div class="top-right"><button id="sound" aria-label="音樂及音效設定">聲音</button><button id="full" aria-label="全螢幕">⛶</button></div></header>
+ <main id="home">
+  <div class="profile"><button id="nickname"></button><span id="rank"></span><span id="coins"></span><span id="stars"></span></div>
+  <section class="hero">
+   <canvas id="shop" width="1200" height="620" aria-hidden="true"></canvas>
+   <div class="hero-copy"><div class="kicker">SUSHIRO · A DAY AS A SUSHI MASTER</div><h1>壽司郎<span>の</span><br>一日店長</h1><p>捏一貫好壽司，招待今天的客人。</p><button class="primary start" id="start">開始營業 <span>›</span></button></div>
+   <div class="shop-label">迴轉壽司 <b>營業中</b></div>
+  </section>
+  <nav id="menu" aria-label="遊戲功能"></nav>
+ </main>
+ <main id="play" hidden>
+  <div id="hud"><button id="pause" aria-label="暫停">Ⅱ</button><strong id="stage"></strong><span id="clock"></span><span id="sales"></span><span id="combo"></span><progress id="starProgress"></progress></div>
+  <div id="mission"></div>
+  <section class="room"><canvas id="kitchen" width="1200" height="440" aria-hidden="true"></canvas><div id="guests"></div></section>
+  <div class="belt"><div id="plates"></div></div>
+  <section class="work"><div id="benches"></div><div id="steps" aria-live="polite"></div><div id="ingredients"></div></section>
+ </main>
+ <footer>壽司郎 · 7025 遊戲企劃</footer>
+ <div id="toast" role="status"></div><div id="effects" aria-hidden="true"></div>
+ <dialog id="modal"><div id="modalBody"></div></dialog>
+</div>
+<script>/*DATA*/</script><script>/*ART*/</script><script>/*GAME*/</script>
+</body></html>
