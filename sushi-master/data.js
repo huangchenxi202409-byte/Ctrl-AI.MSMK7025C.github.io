@@ -39,7 +39,7 @@ const tables=[
 const unlockOrder=['salmon','tuna','shrimp','egg','tea','roe','roll','seared','fried','soup'];
 const levels=tables.map(([time,target,count,complex,stage,task,goal],i)=>({
  id:i+1,time,target,count,complex,task,goal,menu:unlockOrder.slice(0,stage),
- seats:i<5?3:i<17?4:5, gap:Math.max(2.4,5.9-i*.115), chapter:chapters[Math.floor(i/5)],
+ seats:i<5?3:i<17?4:5, waveSize:i===0?1:i<5?2:i<20?3:4, prepTime:i<5?3.5:2.5, chapter:chapters[Math.floor(i/5)],
  stars:[target,Math.ceil(target*1.23),Math.ceil(target*1.47)]
 }));
 const badges=[

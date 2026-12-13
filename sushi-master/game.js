@@ -2,10 +2,21 @@ const $=id=>document.getElementById(id);
 const make=(tag,cls='',content='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=content;return el};
 const button=(label,action,cls='')=>{const el=make('button',cls,label);el.type='button';el.onclick=action;return el};
 const saveKey='sushiro-day-master:v1';
-const defaults={name:'新手店長',coins:0,level:1,records:{},up:{},dishes:[],badges:[],orders:0,bestCombo:0,fevers:0,music:true,sfx:true,tutorial:false};
+const defaults={name:'新手店長',coins:0,level:1,records:{},up:{},dishes:[],learned:[],practiceLearned:null,badges:[],orders:0,bestCombo:0,fevers:0,music:true,sfx:true,tutorial:false};
 const player={...defaults};
 let storageOK=true;
 try{Object.assign(player,JSON.parse(localStorage.getItem(saveKey)||'{}'))}catch{storageOK=false}
+if(player.practiceLearned===null){
+ const unlockedMenu=levels[player.level-1]?.menu||[];
+ const mixedHistory=player.learned.some(dish=>!unlockedMenu.includes(dish));
+ player.practiceLearned=mixedHistory?[...player.learned]:[];
+ if(mixedHistory){
+  // Legacy trial visits could register recipes before their campaign debut.
+  const clearedMenu=levels[Math.max(0,player.level-2)]?.menu||[];
+  player.learned=player.level>1?player.learned.filter(dish=>clearedMenu.includes(dish)):[];
+ }
+}
+
 let run=null, toastTimer, audio, melodyStep=0, drag=null;
 const menu=$('menu'), modal=$('modal'), body=$('modalBody');
 function notice(msg){
@@ -151,34 +162,56 @@ function instructions(el,tutorial=false){
  if(tutorial!==true)el.append(make('p','','把料理拖到炙燒爐、炸鍋或茶飲機即可開始烹調。炸蝦煮好後有 4 秒取出時間。也可以點選食材和餐盤操作。'));
 }
 function requestStart(id){
- if(id>player.level)return;
- if(!player.tutorial){
-  show('第一天上班',el=>{
-   instructions(el,true);
-   el.append(button('開始新手教學',()=>{player.tutorial=true;persist();start(id)},'primary'));
-  });
- }else start(id);
+ if(id<=player.level)beginLevel(id);
 }
 [['關卡選擇','plate',stageMenu],['我的餐廳','rice',restaurant],['設備升級','torch',equipment],['壽司圖鑑','roll',cookbook],['成就系統','roe',achievements],['遊戲說明','tea',()=>show('遊戲說明',instructions)]].forEach(([label,art,action])=>{
  const b=button(label,action);b.prepend(sprite(art));menu.append(b);
 });
 $('start').onclick=()=>requestStart(player.level);
 function newBench(){return {seq:[],job:null,burned:false}}
-function start(id){
+const basicNigiri=['salmon','tuna','shrimp'];
+function recipeCard(dish){
+ const card=make('div','recipe-card');
+ const details=make('div');
+ details.append(make('strong','',R[dish][0]));
+ details.append(make('p','',R[dish][2].map(key=>key==='plate'?'裝盤':labels[key]).join(' → ')));
+ card.append(sprite(dish),details);
+ return card;
+}
+function beginLevel(id,practice=false){
+ const level=levels[id-1];
+ const seen=dish=>player.learned.includes(dish)||(practice&&player.practiceLearned.includes(dish));
+ const menu=level.menu.filter(dish=>!basicNigiri.includes(dish)&&!seen(dish));
+ if(level.menu.some(dish=>basicNigiri.includes(dish))&&!basicNigiri.some(seen))menu.unshift('salmon');
+ if(!menu.length&&!practice){start(id);return}
+ if(run?.ended)returnHome();
+ show('第 '+id+' 關 · '+(menu.length?'開場食譜':'試玩'),el=>{
+  if(practice)el.append(make('p','',level.time+' 秒內完成 '+level.goal+' 位顧客的全單，營業額達 '+level.stars[2]+' 即可拿三星。'));
+  for(const dish of menu)el.append(recipeCard(dish));
+  if(menu.includes('salmon'))el.append(make('p','','基礎握壽司的做法相同。看客人的訂單換上對應配料，裝盤後再送餐。'));
+  el.append(button(practice?'開始第 '+id+' 關':'開始營業',()=>start(id,practice),'primary'));
+ });
+ if(menu.length){
+  const history=practice?'practiceLearned':'learned';
+  player[history]=[...new Set([...player[history],...menu])];
+  persist();
+ }
+}
+function start(id,practice=false){
  const level=levels[id-1];
  modal.dataset.lock='';if(modal.open)modal.close();
- player.dishes=[...new Set([...player.dishes,...level.menu])];persist();
- run={level,time:level.time,elapsed:0,revenue:0,tips:0,orders:0,loss:0,combo:0,best:0,fever:0,fevers:0,
-  served:{},vips:0,spawned:0,next:0,guests:Array(level.seats).fill(null),
-  benches:Array.from({length:1+up('bench')},newBench),bench:0,plates:Array(3+up('belt')).fill(null),selected:-1,paused:false,ended:false,
-  helperAt:3,tutor:id===1&&!player.records[1]?.stars};
+ if(!practice){player.dishes=[...new Set([...player.dishes,...level.menu])];persist()}
+ run={level,practice,time:level.time,elapsed:0,revenue:0,tips:0,orders:0,loss:0,combo:0,best:0,fever:0,fevers:0,
+  served:{},vips:0,spawned:0,wave:0,incoming:0,next:0,guests:Array(level.seats).fill(null),
+  benches:Array.from({length:(id>=15?2:1)+up('bench')},newBench),bench:0,plates:Array(3+up('belt')).fill(null),selected:-1,paused:false,ended:false,
+  helperAt:3};
  $('home').hidden=true;$('play').hidden=false;$('sound').disabled=false;$('shell').classList.remove('fever');
  $('guests').replaceChildren();
  $('plates').parentElement.classList.toggle('upgraded',up('belt')>0);
- $('stage').textContent='第 '+id+' 關 · '+level.chapter;
+ $('stage').textContent='第 '+id+' 關 · '+level.chapter+(practice?' · 試玩':'');
  $('guests').style.gridTemplateColumns='repeat('+level.seats+',minmax(0,1fr))';
  scene($('kitchen').getContext('2d'),false,0);
- fillIngredients();spawn();renderBenches();renderPlates();renderGuests();hud();
+ fillIngredients();advanceService();renderBenches();renderPlates();renderGuests();hud();
  if(!storageOK)notice('瀏覽器未允許儲存，這次的進度只能在目前頁面使用');
  sound('click');
 }
@@ -192,7 +225,7 @@ $('pause').onclick=()=>{
  run.paused=true;modal.dataset.lock='1';
  show('營業暫停',el=>{
   el.append(button('繼續營業',()=>{run.paused=false;modal.dataset.lock='';modal.close()},'primary'),
-   button('重新挑戰',()=>start(run.level.id)),button('返回首頁',returnHome));
+   button('重新挑戰',()=>start(run.level.id,run.practice)),button('返回首頁',returnHome));
  },false);
 };
 function active(){return run&&!run.paused&&!run.ended}
@@ -213,6 +246,11 @@ function hud(){
  $('starProgress').max=run.level.stars[2];$('starProgress').value=run.revenue;
  $('starProgress').setAttribute('aria-label','星級進度');
  $('mission').textContent='關卡任務 · '+missionText()+'　★ '+run.level.stars.join('・');
+ const status=run.ended?'打烊':run.incoming>0?'第 '+run.wave+' 批 · 入店中':
+  run.next!==null?'備料空檔 · 下一批 '+Math.ceil(Math.max(0,run.next-run.elapsed))+' 秒':
+  '第 '+run.wave+' 批 · '+run.guests.filter(g=>g&&g.depart===undefined).length+' 位待出餐';
+ if($('wave').textContent!==status)$('wave').textContent=status;
+ $('wave').classList.toggle('prep-window',run.incoming===0&&run.next!==null);
  $('shell').classList.toggle('fever',run.fever>0);
 }
 function spawn(){
@@ -235,8 +273,24 @@ function spawn(){
  if(level.task==='dish'&&n%3===0)orders[0]=level.menu.at(-1);
  run.guests[seat]={name,kind,type,duration,left:duration,orders,mood:'happy',state:'arrive',at:run.elapsed};
  run.spawned++;
- run.next=run.elapsed+level.gap;
+
  renderGuest(seat);
+}
+function advanceService(){
+ if(run.spawned>=run.level.count)return;
+ if(run.incoming===0&&run.next===null){
+  if(run.guests.some(Boolean))return;
+  run.next=run.elapsed+run.level.prepTime;
+ }
+ if(run.elapsed<run.next)return;
+ if(run.incoming===0){
+  run.wave++;
+  run.incoming=Math.min(run.level.count-run.spawned,run.level.waveSize);
+  if(run.level.id>=6&&run.wave%3===1)run.incoming=Math.max(1,run.incoming-1);
+ }
+ spawn();
+ run.incoming--;
+ run.next=run.incoming>0?run.elapsed+.48:null;
 }
 function renderGuests(){for(let i=0;i<run.guests.length;i++)renderGuest(i)}
 function renderGuest(index){
@@ -269,14 +323,14 @@ function paintGuest(g,force=false){
  if(force||g.mood!==mood){g.mood=mood;guestArt(g.art,g.type,mood)}
 }
 function fillIngredients(){
- const row=$('ingredients');row.replaceChildren();
+ const row=$('ingredients'),tools=$('equipment');row.replaceChildren();tools.replaceChildren();
  const available=new Set(run.level.menu.flatMap(id=>R[id][2]));
  for(const [key,label] of Object.entries(labels)){
   if(!available.has(key))continue;
   const b=button(label,()=>step(key));
-  b.dataset.ingredient=key;b.prepend(sprite(['rice','salmon','tuna','shrimp','egg'].includes(key)?'raw-'+key:key));
+  b.dataset.ingredient=key;b.prepend(sprite(ingredientArt(key)));
   if(up(key))b.append(make('b','','Lv'+up(key)));
-  row.append(b);
+  (['torch','fryer','brewer','take','roll','cut','plate'].includes(key)?tools:row).append(b);
  }
  const b=button('丟棄 −5',discard);b.id='trash';b.prepend(sprite('trash'));row.append(b);
 }
@@ -288,8 +342,7 @@ function stepsFor(b){
  if(!ids.length)return '食材順序不符，請丟棄這份料理';
  const ready=candidates([...b.seq,'plate'])[0];
  if(ready)return '把'+R[ready][0]+'拖到空餐盤';
- const next=[...new Set(ids.map(id=>labels[R[id][2][b.seq.length]]))].join('／');
- return b.seq.length?'下一步 · '+next:'把食材拖到砧板';
+ return b.seq.length?'備料中':'選擇食材或拖到砧板';
 }
 function renderBenches(){
  const area=$('benches');area.replaceChildren();
@@ -308,11 +361,8 @@ function renderBenches(){
  refreshHint();
 }
 function refreshHint(){
- const b=run.benches[run.bench];
- const desc=run.tutor&&run.selected>=0?'把餐盤拖給點餐的客人':stepsFor(b);
+ const desc=stepsFor(run.benches[run.bench]);
  if($('steps').textContent!==desc)$('steps').textContent=desc;
- const expected=run.tutor&&!b.job?R.salmon[2][b.seq.length]:null;
- $('ingredients').querySelectorAll('[data-ingredient]').forEach(btn=>btn.classList.toggle('hint',btn.dataset.ingredient===expected&&run.selected<0));
 }
 function renderPlates(){
  const area=$('plates');area.replaceChildren();
@@ -336,7 +386,7 @@ function step(key,plateIndex){
   if(slot<0||run.plates[slot]){notice('傳送帶已滿，請先交付料理');return}
   run.plates[slot]=valid[0];run.benches[run.bench]=newBench();
   run.selected=slot;
-  renderBenches();renderPlates();$('plates').children[slot].classList.add('ready');
+  renderBenches();renderPlates();refreshHint();$('plates').children[slot].classList.add('ready');
   burst($('plates').children[slot],5);sound('ready');return;
  }
  if(['torch','fryer','brewer','take','roll','cut','broth','garnish'].includes(key)&&!valid.length){
@@ -349,7 +399,7 @@ function step(key,plateIndex){
   b.job={type:key,end:run.elapsed+delay*(run.fever>0?.65:1),done:false};sound('cook');
  }else if(key==='take')b.job=null;
  b.seq=next;run.selected=-1;renderBenches();renderPlates();
- const src=$('ingredients').querySelector('[data-ingredient="'+key+'"]');
+ const src=$('play').querySelector('[data-ingredient="'+key+'"]');
  if(src){src.animate([{transform:'scale(.9)'},{transform:'scale(1.1)'},{transform:'none'}],{duration:180});flight(src,$('benches').children[run.bench],key)}
  if(!valid.length){notice('這個組合不符食譜，可丟棄重做');sound('miss')}
  else if(!delay)sound('click');
@@ -426,20 +476,22 @@ function finish(){
  const pass=revenue>=level.target, achieved=missionMet();
  const stars=pass?(achieved&&revenue>=level.stars[2]?3:achieved&&revenue>=level.stars[1]?2:1):0;
  const earned=revenue+stars*15;
- const old=player.records[level.id]||{stars:0,revenue:0};
- player.records[level.id]={stars:Math.max(stars,old.stars),revenue:Math.max(revenue,old.revenue)};
- if(pass)player.level=Math.min(30,Math.max(player.level,level.id+1));
- player.coins+=earned;player.orders+=orders;player.bestCombo=Math.max(player.bestCombo,best);player.fevers+=fevers;persist();homeStats();
+ if(!run.practice){
+  const old=player.records[level.id]||{stars:0,revenue:0};
+  player.records[level.id]={stars:Math.max(stars,old.stars),revenue:Math.max(revenue,old.revenue)};
+  if(pass)player.level=Math.min(30,Math.max(player.level,level.id+1));
+  player.coins+=earned;player.orders+=orders;player.bestCombo=Math.max(player.bestCombo,best);player.fevers+=fevers;persist();homeStats();
+ }
  modal.dataset.lock='1';
  show(pass?'打烊結算 · 過關':'打烊結算 · 再挑戰',el=>{
   const heading=make('div','gold','★'.repeat(stars)+'☆'.repeat(3));el.append(heading);
   const grid=make('div','result');
-  for(const [label,num] of [['總營業額',revenue],['完成訂單',orders],['流失顧客',loss],['獲得小費',tips],['最高連擊',best],['獲得金幣',earned]]){
+  for(const [label,num] of [['總營業額',revenue],['完成訂單',orders],['流失顧客',loss],['獲得小費',tips],['最高連擊',best],run.practice?['剩餘時間',Math.ceil(run.time)+' 秒']:['獲得金幣',earned]]){
    const cell=make('div','',label);cell.append(make('b','',num));grid.append(cell);
   }
   el.append(grid,make('p','',missionText()+' · '+(achieved?'已達成':'未達成')));
-  if(pass&&level.id<30)el.append(button('下一關',()=>start(level.id+1),'primary'));
-  el.append(button('重新挑戰',()=>start(level.id)),button('返回首頁',returnHome));
+  if(pass&&level.id<30)el.append(button('下一關',()=>beginLevel(level.id+1),'primary'));
+  el.append(button('重新挑戰',()=>start(level.id,run.practice)),button('返回首頁',returnHome));
   if(stars===3)burst(heading,28);
  },false);
  sound(pass?'win':'miss');
@@ -447,7 +499,7 @@ function finish(){
 function tick(dt){
  run.elapsed+=dt;run.time=Math.max(0,run.time-dt);
  const freeze=run.fever>0;
- if(freeze){run.fever=Math.max(0,run.fever-dt);if(Math.random()<dt*4)burst($('kitchen'),3)}
+ if(run.fever>0){run.fever=Math.max(0,run.fever-dt);if(Math.random()<dt*4)burst($('kitchen'),3)}
  for(let i=0;i<run.guests.length;i++){
   const g=run.guests[i];
   if(!g)continue;
@@ -475,7 +527,7 @@ function tick(dt){
   run.helperAt=run.elapsed+Math.max(2,7-up('helper')*1.5);
  }
  if(changed)renderBenches();else refreshHint();
- if(run.elapsed>=run.next)spawn();
+ if(run.time>0)advanceService();
  hud();
  if(run.time<=0){run.loss+=run.guests.filter(g=>g&&g.depart===undefined).length;finish()}
  else if(run.spawned===run.level.count&&run.guests.every(g=>!g))finish();
@@ -512,7 +564,7 @@ document.addEventListener('pointerdown',e=>{
  if(el.dataset.plate!==undefined)id=run.plates[+el.dataset.plate];
  if(bench?.seq.length)id=candidates([...bench.seq,'plate'])[0]||'raw-'+bench.seq.at(-1);
  if(!id)return;
- if(el.dataset.ingredient&&['rice','salmon','tuna','shrimp','egg'].includes(id))id='raw-'+id;
+ if(el.dataset.ingredient)id=ingredientArt(id);
  drag={el,id,pointer:e.pointerId,x:e.clientX,y:e.clientY};
 });
 document.addEventListener('pointermove',e=>{
@@ -565,3 +617,6 @@ if(query.has('lobby')){
 }
 if(location.protocol==='file:'&&!query.has('lobby'))$('lobby').href='https://huangchenxi202409-byte.github.io/Ctrl-AI.MSMK7025C.github.io/#game';
 homeStats();scene($('shop').getContext('2d'),true,0);requestAnimationFrame(frame);
+
+if(query.get('practice')==='30')beginLevel(30,true);
+if(query.get('recipe')==='roe')show('魚籽軍艦食譜',el=>el.append(recipeCard('roe')));

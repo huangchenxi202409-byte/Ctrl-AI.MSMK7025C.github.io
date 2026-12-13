@@ -1,3 +1,4 @@
+const ingredientArt=id=>['rice','salmon','tuna','shrimp','egg','roe'].includes(id)?'raw-'+id:id;
 const dakkoRoles=['bear','chick','rabbit','rabbit','otter','bear','otter'];
 const ink='#683a2f';
 function shape(c,x,y,w,h,r,fill,stroke=ink,lw=2){
@@ -29,23 +30,43 @@ function food(c,id,x,y,s=1){
    c.translate(2,10);fish(colors[key],key==='tuna'?'#f8a3a1':'#fff0c7');
    if(key==='shrimp')line(c,[[58,28],[69,20],[72,23]],'#cf6452',6);
   }else if(key==='rice'){rice(29)}
+  else if(key==='roe'){
+   const rows=[[18,24,30,36,42,48,54,60],[22,28,34,40,46,52,58],[27,33,39,45,51],[34,40,46]];
+   rows.forEach((row,j)=>row.forEach((cx,i)=>{
+    const cy=49-j*6+(i%2)*2;
+    oval(c,cx,cy,4.4,4.4,i%3===0?'#ed7428':'#ff9f3c','#b85a2c',1);
+    oval(c,cx-1.2,cy-1.4,1.1,1,'#ffd88c',null);
+   }));
+  }
   else food(c,key,0,0);
  }else if(['salmon','tuna','shrimp','egg','seared'].includes(id)){
   rice(); const colors={salmon:['#ffb382','#e9604b'],tuna:['#ed8291','#bd3a57'],shrimp:['#fff0d5','#ee8a73'],egg:['#ffe69a','#e9a72d'],seared:['#e89559','#b65035']};
-  fish(colors[id],id==='tuna'?'#f8a3a1':'#fff0c7');
+  if(id==='tuna'){
+   shape(c,8,16,65,26,5,gradient(c,16,26,'#c95376','#831d46'));
+   line(c,[[16,23],[28,20],[51,21],[65,24]],'#ec9eb7',2.4);
+   line(c,[[17,30],[35,28],[61,31]],'#df83a1',1.4);
+  }else fish(colors[id],'#fff0c7');
   if(id==='egg')shape(c,34,17,12,37,4,'#37574d');
-  if(id==='seared')for(let i=0;i<6;i++)oval(c,18+i*8,23+(i%2)*7,2,1.4,'#793c2b',null);
+  if(id==='seared'){
+   for(let i=0;i<5;i++)line(c,[[16+i*10,24],[22+i*10,33]],'#743522',2.9);
+   line(c,[[14,31],[23,28],[33,31],[43,28],[55,31],[64,28]],'#fff2ad',2.8);
+  }
+  if(id==='shrimp')line(c,[[59,23],[68,15],[74,17],[69,22]],'#d75c4b',5);
  }else if(id==='roe'){
   shape(c,13,23,53,31,10,gradient(c,23,31,'#5a7862','#253d38'));oval(c,39,25,26,11,'#fff0d3');
   for(let i=0;i<22;i++)oval(c,19+(i*13)%42,20+(i*7)%13,3.2,3.2,i%2?'#f68c48':'#f7a251','#b85a37',1);
  }else if(id==='roll'){
-  [[26,30],[52,29],[40,44]].forEach(([a,b])=>{
-   oval(c,a,b+6,16,12,'#526f54');oval(c,a,b,16,11,'#fff2d6');oval(c,a,b,7,5,'#86b76b');
+  [[22,38],[42,33],[61,42]].forEach(([a,b])=>{
+   oval(c,a,b+6,13,11,'#789455');oval(c,a,b,13,10,'#fff2d6');oval(c,a,b,6,5,'#86b76b');
    oval(c,a+2,b-1,3,3,'#ed977c',null);
   });
  }else if(id==='fried'){
   for(let j=0;j<2;j++){c.save();c.translate(j*17,j*10);line(c,[[14,48],[21,42],[31,32],[42,24],[49,22]],'#965629',14);line(c,[[14,48],[21,42],[31,32],[42,24],[49,22]],'#efb454',10);for(let i=0;i<8;i++)oval(c,15+i*4,47-i*3.4,1.5,1.2,'#ffe2a2',null);line(c,[[50,21],[57,15],[63,16]],'#d57553',5);c.restore()}
- }else if(['tea','cup','soup','bowl','broth','brewer','garnish'].includes(id)){
+ }else if(id==='brewer'){
+  shape(c,20,11,40,43,7,gradient(c,11,43,'#cfd8bd','#738a73'),'#52674d');
+  shape(c,26,30,27,18,4,'#495b4e');shape(c,36,27,9,9,2,'#e3e8cc',null);
+  oval(c,40,43,8,4,'#98bc61',null);oval(c,51,21,3,3,'#e4b46b',null);
+ }else if(['tea','cup','soup','bowl','broth','garnish'].includes(id)){
   const soup=['soup','bowl','broth','garnish'].includes(id);
   const filled=!['cup','bowl'].includes(id);
   shape(c,soup?10:20,29,soup?60:40,29,11,gradient(c,29,29,soup?'#b86c4c':'#e8e6bb',soup?'#7d3c37':'#99af84'));
