@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#fff5df">
+ <title>壽司大捕撈！｜Sushi Catch!</title>
+ <link rel="stylesheet" href="./game.css">
+</head>
+<body>
+ <main class="game">
+  <header class="masthead">
+   <div class="brand"><img src="./assets/logo.png" alt="" width="36" height="36"><span>抱抱壽司<small>SUSHIRO HONG KONG</small></span></div>
+   <button id="sound" class="secondary" type="button" aria-pressed="false">音效關</button>
+  </header>
+  <div class="heading"><p lang="en">SUSHI CATCH!</p><h1>壽司大捕撈！</h1><span lang="en">Big bites. Bigger rewards!</span></div>
+  <section class="hud" aria-label="本關狀態">
+   <div>關卡<strong id="level">01</strong></div>
+   <div>本關分數<strong id="score">0</strong></div>
+   <div>目標<strong id="goal">330</strong></div>
+   <div>剩餘<strong id="time">35<span> 秒</span></strong></div>
+  </section>
+  <div class="stage">
+   <canvas id="board" width="720" height="876" aria-label="壽司餐枱，筷子在上方擺動，壽司及空碟分布在下方"></canvas>
+   <p id="feedback" class="feedback" role="status"></p>
+   <section id="overlay" class="overlay" aria-labelledby="panel-title">
+    <div class="panel">
+     <p class="eyebrow" id="panel-label">壽司郎小遊戲</p>
+     <h2 id="panel-title" tabindex="-1">海獺準備開餐！</h2>
+     <p id="panel-copy">看準筷子的方向再落筷。高分壽司在最後一排，夾到炸彈會扣 4 秒。</p>
+     <dl id="results" hidden></dl>
+     <button id="panel-action" type="button" class="primary">開始遊戲</button>
+     <button id="retry" type="button" class="secondary full" hidden>再玩一次</button>
+     <button id="lobby" type="button" class="secondary full">返回遊戲大廳</button>
+     <a id="wasabi" class="secondary full" href="https://galdiveu.github.io/wasabi-perfect-playtest/" hidden>玩《芥末剛剛好！》</a>
+    </div>
+   </section>
+  </div>
+  <div class="dock"><button id="catch" type="button" class="primary" disabled>夾壽司！</button><p id="hint">等筷子對準想夾的壽司，再點一下。</p></div>
+ </main>
+ <script type="module" src="./game.js"></script>
+</body>
+</html>
