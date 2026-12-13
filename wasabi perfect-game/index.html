@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#FFF5DF">
+ <title>芥末剛剛好！｜Wasabi Perfect!</title>
+ <link rel="stylesheet" href="./game.css">
+</head>
+<body>
+ <main class="game" aria-labelledby="title">
+  <header class="masthead">
+   <div class="brand"><img src="./assets/logo.png" alt="壽司郎" width="44" height="44"><span>抱抱壽司<small>SUSHIRO HONG KONG</small></span></div>
+   <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="開啟音效">音效關</button>
+  </header>
+  <div class="heading"><p>WASABI PERFECT!</p><h1 id="title">芥末剛剛好！</h1><span lang="en">A little wasabi. A lot of skill.</span></div>
+  <section class="scorecard" aria-label="遊戲分數與生命">
+   <div><span class="stat-label">分數</span><strong id="score">0</strong><small>最高 <b id="best">0</b></small></div>
+   <div class="health"><span class="stat-label">生命</span><div id="hearts" role="img" aria-label="剩餘 5 條生命"></div></div>
+  </section>
+  <div class="play" id="play">
+   <div class="round-info"><span id="level" class="level">Lv.1</span><span id="combo" class="combo" hidden></span></div>
+   <p class="feedback">指針進入綠色區域時，按「擠芥末！」</p>
+   <div class="art" id="art" data-state="idle">
+    <div class="reaction" id="feedback" role="status" aria-atomic="true"></div>
+   </div>
+   <div class="controls">
+    <div class="track-caption"><span>時機</span><span>綠色區域內命中</span></div>
+    <div class="track" aria-hidden="true"><div id="zone"></div><div id="pointer"></div></div>
+    <button class="primary" id="squeeze" type="button">開始遊戲</button>
+   </div>
+  </div>
+  <section class="result" id="result" hidden aria-labelledby="rank">
+   <p>本輪完結</p><h2 id="rank" tabindex="-1"></h2>
+   <div class="result-scores"><div>最後分數<strong id="final-score"></strong></div><div>歷史最高<strong id="final-best"></strong></div></div>
+   <button class="primary" id="retry" type="button">再玩一次</button>
+  </section>
+ </main>
+ <script type="module" src="./game.js"></script>
+</body>
+</html>
