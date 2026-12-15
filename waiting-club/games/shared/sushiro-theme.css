@@ -306,3 +306,12 @@ body.sr-stack .tile-name .tn-hint{display:none}
   body.sr-merge .rules{margin:6px 0 8px}
   body.sr-merge .rules li{font-size:.8rem;margin:3px 0}
 }
+/* 消消樂:關卡資訊併入紅色條(像原版只有一條頂欄),牌堆多出空間 */
+body.sr-stack #app>.sr-header .sr-tag{display:none}
+body.sr-stack .game-header{position:absolute;top:0;left:60px;right:96px;height:52px;margin:0;padding:0;z-index:55;
+  background:none;border:0;box-shadow:none;border-radius:0;color:var(--sr-white);grid-template-columns:36px 1fr 0}
+body.sr-stack .game-header .icon-btn{color:var(--sr-white);height:36px}
+body.sr-stack .level-name{color:var(--sr-white);font-size:16px}
+body.sr-stack .progress{background:rgba(255,255,255,.3);border:2px solid var(--sr-red-dark);height:8px;width:min(150px,100%)}
+body.sr-stack .progress i{background:var(--sr-white)}
+body.sr-stack .board-wrap{margin:8px 10px 4px}
