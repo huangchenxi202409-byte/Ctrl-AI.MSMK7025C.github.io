@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e60023">
+<title>寿司跳盘挑战</title>
+<style>
+:root{--red:#e60023;--dark:#4d3127;--cream:#fff5e2;--paper:#fffdf5;--line:#e7cfab;--gold:#f6b92f}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:#36251e;font:16px system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;font-weight:800;cursor:pointer;color:inherit}button:focus-visible,a:focus-visible,.stage:focus-visible{outline:3px solid #126f77;outline-offset:3px}
+header{background:var(--red);color:white;border-bottom:5px solid #9e1420}header .wrap{min-height:65px;display:flex;align-items:center;justify-content:space-between;gap:12px}.wrap{width:min(1050px,calc(100% - 30px));margin:auto}.brand{display:flex;align-items:center;gap:11px;font-weight:900}.mark{display:grid;place-items:center;background:#fff9ed;color:#ac1627;border:2px solid white;border-radius:50%;width:40px;height:40px;font-size:19px;box-shadow:0 2px #8e1625}.back{color:white;font-size:14px;text-underline-offset:4px;font-weight:700}
+main{padding:24px 0 34px}h1,h2,p{margin:0}h1{font-size:clamp(29px,5vw,43px);letter-spacing:-.03em;line-height:1.13}.intro{margin-top:7px;color:#75584a}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 9px}.scores div{padding:7px 12px;border:2px solid var(--dark);border-radius:13px;background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:4px}.scores span{font-size:14px;color:#695044}.scores b{font-size:23px;line-height:1;font-variant-numeric:tabular-nums}
+.stage{position:relative;overflow:hidden;border:3px solid var(--dark);border-radius:20px;height:clamp(325px,52vw,495px);background:#f9e8cb;box-shadow:0 5px #dec4a0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#game{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}canvas{display:block;width:100%;height:100%}.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:#f7e9cb70;touch-action:pan-y}.card{width:min(450px,100%);padding:20px;background:#fff9e9;border:2px solid var(--dark);border-radius:18px;box-shadow:0 5px #56312530;text-align:center}.card h2{color:#9c1a25;font-size:29px;line-height:1.1}.card p{margin:10px 0 15px;color:#75584a;line-height:1.45}.primary,.secondary{border:2px solid var(--dark);border-radius:999px;padding:8px 15px;background:var(--paper);box-shadow:0 2px #c7a17a}.primary{background:var(--red);color:white;box-shadow:0 3px #a01620}.primary:hover{background:#c9001d}.secondary:hover{background:#f7e5c9}.primary:active,.secondary:active{transform:translateY(2px);box-shadow:none}
+.controls{display:grid;grid-template-columns:minmax(100px,1fr) auto;gap:10px;align-items:center;margin-top:14px}.gauge{height:18px;position:relative;background:#eedbbd;border:2px solid #6c4736;border-radius:99px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#f5b72c,#e60023);width:0}.target{position:absolute;top:0;bottom:0;background:#fff2ac7d;border-inline:2px solid #8f4f14;pointer-events:none}.status{font-size:14px;margin-top:5px;color:#654d40;min-height:20px}.actions{display:flex;gap:6px;align-items:center}.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:13px;color:#654d40;font-size:14px}.pip{display:inline-block;width:15px;height:10px;margin-right:5px;border-radius:50%;border:2px solid #6a4532;vertical-align:middle;background:#fffdf5}.pip.gold{background:#fbbb35}.pip.tea{background:#6ca99a}.pip.spin{background:#b1a3e5}.pip.broken{background:#bca49e}.plate-timer{margin-bottom:6px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);font-size:13px;color:var(--dark);font-variant-numeric:tabular-nums}kbd{border:1px solid #8d6c59;border-radius:5px;background:#fffaf0;padding:1px 6px} [hidden]{display:none!important}
+.character-label{font-size:14px;font-weight:850;margin-bottom:6px}.characters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}.character{padding:5px 2px 6px;border:1px solid #a88a70;border-radius:10px;background:#fffdf6;font-size:12px;line-height:1.2}.character canvas{width:64px;height:46px;max-width:100%;margin:auto}.character[aria-pressed=true]{border:2px solid #b21b32;padding:4px 1px 5px;background:#ffeadf;color:#8f1628}.character:hover{background:#fff0d1}.instructions{text-align:left;margin:9px 0 12px;padding:8px 11px;background:#f4e5cc;border-radius:10px;color:#64483c;font-size:13px;line-height:1.42}.instructions summary{cursor:pointer;font-weight:800;color:#532e25}.instructions ol{padding-left:20px;margin:5px 0 0}.persistent-help{margin:12px 0 0;max-width:560px}.overlay{overflow:auto;align-items:safe center}
+@media(max-width:560px){header .wrap{min-height:54px}main{padding-top:18px}.stage{height:clamp(330px,63vh,470px)}.scores div{padding:7px}.scores span{font-size:12px}.scores b{font-size:19px}.controls{grid-template-columns:1fr}.actions{justify-content:flex-end}.card{padding:16px}.legend{gap:6px 10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><span class="mark" aria-hidden="true">跳</span>寿司小游戏</div><a class="back" href="../#game">返回游戏菜单</a></div></header>
+<main class="wrap">
+<h1>寿司跳盘挑战</h1>
+<p class="intro">按住蓄力，松开跳向下一盘。跳中盘心，连击加分！</p>
+<div class="scores" aria-label="计分板"><div><span>得分</span><b id="score">0</b></div><div><span>盘心连击</span><b id="combo">0</b></div><div><span>最高分</span><b id="best">0</b></div></div>
+<div class="stage" id="stage" tabindex="0" aria-label="跳盘游戏区域，按住空格蓄力，松开起跳">
+<canvas id="game" aria-hidden="true"></canvas>
+<div class="overlay" id="overlay"><section class="card"><h2 id="heading">准备上桌</h2><p id="message">长按游戏区域或空格键。蓄力越久，跳得越远。</p><div class="character-label" id="character-label">选择角色</div>
+<div class="characters" role="group" aria-labelledby="character-label">
+<button type="button" class="character" id="pick-bear" aria-pressed="true"><canvas width="128" height="92" id="portrait-bear" aria-hidden="true"></canvas>三文鱼白熊</button>
+<button type="button" class="character" id="pick-panda" aria-pressed="false"><canvas width="128" height="92" id="portrait-panda" aria-hidden="true"></canvas>鲑鱼籽熊猫</button>
+<button type="button" class="character" id="pick-rabbit" aria-pressed="false"><canvas width="128" height="92" id="portrait-rabbit" aria-hidden="true"></canvas>甜虾兔</button>
+</div>
+<details class="instructions"><summary>玩法说明</summary><ol><li>按住画面或空格键蓄力，松开起跳。按得越久，跳得越远。</li><li>瞄准下一叠盘。前 3 跳可参考蓄力条上的浅黄色范围。</li><li>落盘加 1 分，金盘额外加 3 分。连续命中盘心的奖励依次为 +2、+4、+8、+16、+32，之后每次最多 +32。跳偏会清空连击，掉出餐盘则结算。</li><li>从第 10 盘起，后期金盘和旋转盘停够 3 秒分别加 10 或 5 分。落到旋转盘会晕 1 秒，清醒后才能起跳。碎盘停满 1 秒会碎裂并扣 3 分，角色掉到下层后可继续跳。每盘只结算一次。</li></ol></details>
+<button id="start" type="button" class="primary">开始挑战</button></section></div>
+</div>
+<div class="controls"><div><div id="plate-timer" class="plate-timer" hidden></div><div class="gauge" aria-hidden="true"><div class="fill" id="fill"></div><div class="target" id="target" hidden></div></div><div class="status" id="status" role="status">前 3 跳会提示合适的蓄力范围。</div></div><div class="actions"><button type="button" class="secondary" id="sound" aria-pressed="true">音效：开</button><button type="button" class="secondary" id="restart">重新开始</button></div></div>
+<div class="legend"><span><i class="pip" aria-hidden="true"></i>餐盘 · 落地 +1</span><span><i class="pip gold" aria-hidden="true"></i>金盘 · 额外 +3</span><span><i class="pip tea" aria-hidden="true"></i>茶点盘 · 更小更难跳</span><span><i class="pip spin" aria-hidden="true"></i>后期旋转盘 · 3 秒 +5</span><span><i class="pip broken" aria-hidden="true"></i>后期碎盘 · 1 秒 −3</span><span><kbd>空格</kbd> 或触屏长按</span></div>
+<p class="status">角色素材：<a href="https://www.akindo-sushiro.co.jp/dakko/file/">寿司郎「だっこずし」</a> · 同人小游戏</p>
+</main>
+<script src="sfx.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const hopAudio=createHopAudio($('sound'));
+const stage=$('stage'), canvas=$('game'), ctx=canvas.getContext('2d');
+const limit=850, maxDistance=306, stackStep=10;
+const latePlate=10, centerRadius=.18;
+const stackHeight=plate=>(plate.layers-1)*stackStep;
+const colors={white:['#fff9ea','#d5a978'],red:['#ed5261','#a9233b'],gold:['#ffd263','#d88a17'],tea:['#9ad3b3','#43886c'],spin:['#cfc4f2','#8a72c7'],broken:['#eacdc3','#a88880']};
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+let width=850,height=440,dpr=1,ratio=1;
+let best=0,score,combo,jumps,phase,plates,position,camera,flight,input=null,chargeAt=0,feedback,burst,stay,collapse,dizzyUntil;
+try {best=Math.max(0,Number(localStorage.getItem('sushi-hop-best'))||0);} catch {}
+function plat(x,y,r,type,dir,span=0,layers=1) {return {x,y,r,type,dir,span,layers};}
+function nextPlate(from,index) {
+  const dir=index%4<2 ? 1 : -1;
+  const span=index===1?157:130+Math.random()*(84+Math.min(index,20)*2);
+  const late=index>=latePlate;
+  let type;
+  if(index%5===0) type='gold';
+  else if(late && index%4===3) type='spin';
+  else if(late && index%4===0) type='broken';
+  else type=index>5&&index%3===0?'tea':index%2===0?'red':'white';
+  const r=type==='tea'?32:Math.max(36,49-index*.6);
+  const layers=index===1 ? 3 : index%4===2 ? 1 : 2+Math.floor(Math.random()*4);
+  const plate=plat(from.x+dir*span*.82,from.y-span*.48,r,type,dir,span,layers);
+  if(late) {
+    if(type==='gold') plate.stay={delay:3000,points:10,label:'金盘'};
+    if(type==='spin') plate.stay={delay:3000,points:5,label:'旋转盘'};
+    if(type==='broken') plate.stay={delay:1000,points:-3,label:'碎盘'};
+  }
+  return plate;
+}
+function reset(ready=false) {
+  plates=[plat(0,0,53,'red',1)];
+  plates.push(nextPlate(plates[0],1));
+  position={x:0,y:0};camera={x:0,y:0};flight=null;input=null;burst=null;stay=null;collapse=null;dizzyUntil=0;
+  $('plate-timer').hidden=true;
+  score=0;combo=0;jumps=0;feedback='';
+  phase=ready?'idle':'menu';
+  if(ready)hopAudio.start();else hopAudio.stop();
+  $('overlay').hidden=ready;
+  updateScore();
+  $('status').textContent='前 3 跳会提示合适的蓄力范围。';
+  if(ready)stage.focus({preventScroll:true});
+}
+function updateScore() {
+  $('score').textContent=score;
+  $('combo').textContent=combo;
+  $('best').textContent=best;
+}
+function addPoints(points) {
+  score=Math.max(0,score+points);
+  if(score>best){
+    best=score;
+    try {localStorage.setItem('sushi-hop-best',String(best));}catch{}
+  }
+  updateScore();
+}
+function updateStay(time) {
+  if(!stay)return;
+  const timer=$('plate-timer');
+  const remaining=Math.max(0,stay.end-time);
+  const signed=stay.points>0?'+'+stay.points:'−'+Math.abs(stay.points);
+  if(remaining>0) {
+    const message=stay.label+' · '+(remaining/1000).toFixed(1)+' 秒后 '+signed+' 分';
+    if(timer.textContent!==message) timer.textContent=message;
+    return;
+  }
+  if(stay.done)return;
+  const before=score;
+  addPoints(stay.points);
+  stay.done=true;
+  const delta=score-before;
+  feedback=stay.label+' '+(delta>=0?'+'+delta:'−'+Math.abs(delta))+' 分';
+  timer.textContent=feedback+' · 已结算';
+  $('status').textContent=feedback;
+  burst={at:time,x:position.x,y:position.y};
+  if(stay.points<0) breakPlate(time);
+}
+function breakPlate(time) {
+  const plate=plates.at(-2);
+  const topHeight=stackHeight(plate);
+  plate.layers=Math.max(1,plate.layers-2);
+  plate.type='white';
+  collapse={at:time,duration:390,from:topHeight,to:stackHeight(plate),plate};
+  phase='collapse';
+  input=null;
+}
+function recoverDizzy(time) {
+  if(phase!=='dizzy'||time<dizzyUntil)return;
+  phase='idle';
+  $('status').textContent='清醒了 · 可以继续跳';
+}
+function begin(source,time) {
+  recoverDizzy(time);
+  if(phase!=='idle')return false;
+  phase='charge';chargeAt=time;input=source;hopAudio.cue('charge');
+  $('status').textContent='蓄力中 · 松开起跳';
+  return true;
+}
+function cancel() {
+  if(phase!=='charge')return;
+  phase='idle';input=null;
+  $('status').textContent='继续按住蓄力，松开起跳。';
+}
+function release(source,time) {
+  if(phase!=='charge'||source!==input)return;
+  updateStay(time);
+  if(phase==='collapse')return;
+  stay=null;
+  $('plate-timer').hidden=true;
+  input=null;
+  const power=clamp((time-chargeAt)/limit,0,1);
+  const target=plates.at(-1);
+  const travel=power*maxDistance;
+  flight={start:time,duration:390+power*150,from:{...position},
+    end:{x:position.x+target.dir*travel*.82,y:position.y-travel*.48},
+    fromHeight:stackHeight(plates.at(-2)),toHeight:stackHeight(target)};
+  phase='flight';
+  $('status').textContent='跳跃中…';
+}
+function finish(time) {
+  const target=plates.at(-1);
+  position=flight.end;
+  const error=Math.hypot((position.x-target.x)/target.r,(position.y-target.y)/(target.r*.58));
+  flight=null;
+  if(error>1){
+    phase='fall';burst={at:time,x:position.x,y:position.y,height:stackHeight(target)};combo=0;updateScore();
+    $('status').textContent='跳出餐盘了';
+    return;
+  }
+  const perfect=error<=centerRadius;
+  hopAudio.cue(perfect?'perfect':'land');
+  combo=perfect?combo+1:0;
+  const centerBonus=perfect?2**Math.min(5,combo):0;
+  const points=1+(target.type==='gold'?3:0)+centerBonus;
+  addPoints(points);
+  jumps++;
+  if(target.stay) {
+    stay={...target.stay,end:time+target.stay.delay,done:false};
+    $('plate-timer').hidden=false;
+    updateStay(time);
+  }
+  position={x:target.x,y:target.y};phase='idle';
+  feedback=(perfect?'盘心命中':'稳稳落盘')+' +'+points;
+  burst={at:time,x:target.x,y:target.y};
+  $('status').textContent=feedback+(combo>1?' · '+combo+' 连击':'');
+  if(target.type==='spin') {
+    dizzyUntil=time+1000;
+    phase='dizzy';
+    $('status').textContent='头晕中 · 1 秒后可以继续跳';
+  }
+  plates.push(nextPlate(target,jumps+1));
+  if(plates.length>4)plates.shift();
+  updateScore();
+}
+function pill(x,y,w,h,r,fill,stroke) {
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();
+  if(stroke){ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.stroke();}
+}
+function oval(x,y,rx,ry,fill,stroke) {
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+  if(stroke){ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.stroke();}
+}
+function line(x,y,endX,endY,color,w=2) {
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(endX,endY);ctx.lineCap='round';ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke();
+}
+function text(value,x,y,size,color='#54352b') {
+  ctx.font='800 '+size+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(value,x,y);
+}
+function scenery() {
+  ctx.fillStyle='#faeccf';ctx.fillRect(0,0,width,height);
+  const stride=62;
+  for(let y=0;y<height;y+=stride)for(let x=0;x<width;x+=stride){
+    ctx.fillStyle=((x+y)/stride)%2?'#f5e3c4':'#f9eace';
+    ctx.fillRect(x,y,stride,stride);
+  }
+  const edge=Math.min(73,width*.13);
+  pill(-25,16,edge+18,height-32,18,'#e9c895','#d6aa78');
+  pill(width-edge+7,16,edge+18,height-32,18,'#e9c895','#d6aa78');
+  for(const x of [edge*.36,width-edge*.36])for(let y=53;y<height-35;y+=83){
+    oval(x,y+6,20,12,'#d4a77f');
+    oval(x,y,19,11,'#fff0d0','#be8759');
+    oval(x,y,12,6,'#f08c79');
+    line(x-6,y-2,x-2,y+2,'#ffc5a8',2);
+    line(x+2,y-2,x+6,y+2,'#ffc5a8',2);
+  }
+}
+function project(x,y) {return [width*.5+x-camera.x,height*.72+y-camera.y];}
+function drawShards(effect,time) {
+  const p=clamp((time-effect.at)/effect.duration,0,1);
+  const [x,y]=project(effect.plate.x,effect.plate.y);
+  const r=effect.plate.r;
+  ctx.save();
+  ctx.globalAlpha=1-p*p;
+  for(let i=0;i<9;i++) {
+    const angle=i*Math.PI*2/9;
+    const spread=r*(.35+p*1.4);
+    ctx.save();
+    ctx.translate(x+Math.cos(angle)*spread,
+      y-effect.from+Math.sin(angle)*spread*.55+80*p*p-22*Math.sin(Math.PI*p));
+    ctx.rotate(angle+p*(i%2?2:-2));
+    ctx.beginPath();
+    ctx.moveTo(-8,-4);
+    ctx.lineTo(7,-7);
+    ctx.lineTo(i%2?9:4,3);
+    ctx.lineTo(-3,6);
+    ctx.closePath();
+    ctx.fillStyle=i%2?'#f6dbcf':'#c99483';
+    ctx.fill();
+    ctx.strokeStyle='#825445';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function drawPlate(plate,target,time) {
+  const [x,groundY]=project(plate.x,plate.y);
+  const y=groundY-stackHeight(plate);
+  const r=plate.r, [light,side]=colors[plate.type];
+  oval(x+5,groundY+15,r+7,r*.58,'#79442828');
+  for(let layer=0;layer<plate.layers;layer++){
+    const level=groundY-layer*stackStep;
+    oval(x,level+8,r,r*.58,side,'#6e4534');
+    oval(x,level+2,r,r*.58,light,'#6e4534');
+  }
+  oval(x,y,r,r*.58,light,'#6e4534');
+  oval(x,y,r*.82,r*.44,'#fff6dd44');
+  if(plate.type==='spin') {
+    for(let i=0;i<6;i++) {
+      const angle=time/420+i*Math.PI/3;
+      const x1=Math.cos(angle)*r, y1=Math.sin(angle)*r*.58;
+      line(x+x1*.56,y+y1*.56,x+x1*.89,y+y1*.89,'#755abb',4);
+    }
+  }
+  if(plate.type==='broken') {
+    line(x-r*.71,y-r*.25,x-r*.22,y+2,'#7e514b',2);
+    line(x-r*.22,y+2,x+r*.1,y-6,'#7e514b',2);
+    line(x+r*.1,y-6,x+r*.62,y+r*.22,'#7e514b',2);
+    line(x+r*.1,y-6,x+r*.33,y-r*.36,'#7e514b',2);
+    line(x-r*.22,y+2,x-r*.04,y+r*.31,'#7e514b',2);
+  }
+  if(target){
+    ctx.save();ctx.globalAlpha=.7+Math.sin(time/180)*.24;
+    oval(x,y,r*centerRadius,r*.58*centerRadius,'#fff9e5','#a55531');ctx.restore();
+    const titles={gold:'金盘 +3',tea:'茶点盘',spin:'旋转盘',broken:'碎盘'};
+    text(plate.stay&&plate.type==='gold'?'金盘 · 可停留':titles[plate.type]||'下一盘',x,y-r*.58-13,15);
+  }
+}
+const characters = {
+  bear:{crop:[15,42,166,121]},
+  panda:{crop:[17,47,148,122]},
+  rabbit:{crop:[0,47,185,137]}
+};
+let selectedCharacter='bear';
+function selectCharacter(key) {
+  selectedCharacter=key;
+  for(const name of Object.keys(characters)) {
+    $('pick-'+name).setAttribute('aria-pressed', String(name===key));
+  }
+}
+function attachPortrait(key,source) {
+  const character=characters[key];
+  const portrait=$('portrait-'+key);
+  const art=new Image();
+  character.art=art;
+  art.onload=()=>{
+    const crop=character.crop;
+    const scale=Math.min(120/crop[2],84/crop[3]);
+    const w=crop[2]*scale, h=crop[3]*scale;
+    portrait.getContext('2d').drawImage(art,...crop,(128-w)/2,(92-h)/2,w,h);
+  };
+  art.src=source;
+  $('pick-'+key).onclick=()=>selectCharacter(key);
+}
+attachPortrait('bear','bear.png');
+attachPortrait('panda','panda.png');
+attachPortrait('rabbit','rabbit.png');
+function drawMascot(x,y,squish,direction,tilt=0) {
+  const {art,crop}=characters[selectedCharacter];
+  const width=68,height=width*crop[3]/crop[2];
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(tilt);
+  ctx.scale(-direction*(1+squish*.27),1-squish*.28);
+  if(art.complete && art.naturalWidth) {
+    ctx.drawImage(art,...crop,-width/2,-height,width,height);
+  }
+  ctx.restore();
+}
+function resize() {
+  const box=canvas.getBoundingClientRect();
+  if(!box.width || !box.height)return;
+  width=Math.max(560,box.width);ratio=box.width/width;height=box.height/ratio;
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.round(box.width*dpr);canvas.height=Math.round(box.height*dpr);
+}
+function drawDizzyStars(x,y,time) {
+  const angle=time/95;
+  const fade=clamp((dizzyUntil-time)/230,0,1);
+  ctx.save();
+  ctx.globalAlpha=fade;
+  for(let i=0;i<3;i++) {
+    const orbit=angle+i*Math.PI*2/3;
+    const sx=x+Math.cos(orbit)*34, sy=y-50+Math.sin(orbit)*11;
+    const radius=i===0?8:6;
+    ctx.beginPath();
+    for(let tip=0;tip<10;tip++) {
+      const a=tip*Math.PI/5-Math.PI/2;
+      const r=radius*(tip%2===0?1:.46);
+      const px=sx+Math.cos(a)*r, py=sy+Math.sin(a)*r;
+      if(tip===0)ctx.moveTo(px,py);
+      else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+    ctx.fillStyle='#ffcf48';
+    ctx.strokeStyle='#6e472c';
+    ctx.lineWidth=1.4;
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function render(time) {
+  recoverDizzy(time);
+  if(phase==='idle'||phase==='charge'||phase==='dizzy')updateStay(time);
+  let x=position.x,y=position.y,alt=stackHeight(plates.at(-2));
+  if(phase==='flight'){
+    const p=clamp((time-flight.start)/flight.duration,0,1);
+    x=flight.from.x+(flight.end.x-flight.from.x)*p;
+    y=flight.from.y+(flight.end.y-flight.from.y)*p;
+    alt=flight.fromHeight+(flight.toHeight-flight.fromHeight)*p+Math.sin(Math.PI*p)*102;
+    if(p===1){
+      finish(time);
+      x=position.x;
+      y=position.y;
+    }
+  }
+  if(phase==='collapse') {
+    const p=clamp((time-collapse.at)/collapse.duration,0,1);
+    const drop=Math.min(1,(p/.67)**2);
+    const bounce=p>.67?Math.sin((p-.67)/.33*Math.PI)*6:0;
+    alt=collapse.from+(collapse.to-collapse.from)*drop+bounce;
+    if(p===1) {
+      collapse=null;
+      phase='idle';
+      $('status').textContent=feedback+' · 可以继续跳';
+    }
+  }
+  if(phase==='fall'){
+    const p=clamp((time-burst.at)/430,0,1);
+    alt=burst.height-p*p*116;
+    if(p===1){
+      phase='over';hopAudio.stop();
+      $('heading').textContent='本轮结束';
+      $('message').textContent='跳过 '+jumps+' 盘 · 本轮 '+score+' 分 · 最高 '+best+' 分';
+      $('start').textContent='再跳一局';$('overlay').hidden=false;$('start').focus({preventScroll:true});
+    }
+  }
+  const current=plates.at(-2);
+  camera.x+=(current.x-camera.x)*.12;
+  camera.y+=(current.y-camera.y)*.12;
+  const power=phase==='charge'?clamp((time-chargeAt)/limit,0,1):0;
+  $('fill').style.width=power*100+'%';
+  const target=plates.at(-1);
+  const hint=jumps<3&&(phase==='idle'||phase==='charge');
+  $('target').hidden=!hint;
+  if(hint){
+    const tolerance=1/Math.hypot(.82/target.r,.48/(target.r*.58));
+    $('target').style.left=(target.span-tolerance)/maxDistance*100+'%';
+    $('target').style.width=tolerance*2/maxDistance*100+'%';
+  }
+  ctx.setTransform(dpr*ratio,0,0,dpr*ratio,0,0);
+  scenery();
+  [...plates].sort((a,b)=>a.y-b.y).forEach(plate=>drawPlate(plate,plate===target,time));
+  if(collapse)drawShards(collapse,time);
+  const [sx,sy]=project(x,y);
+  if(phase!=='over'){
+    oval(sx,sy+3,Math.max(8,22-alt/12),9,'#77473236');
+    const dizzy=phase==='dizzy';
+    drawMascot(sx,sy-alt,power,target.dir,dizzy?Math.sin(time/53)*.18:0);
+    if(dizzy)drawDizzyStars(sx,sy-alt,time);
+  }
+  if(burst && (phase==='idle'||phase==='charge'||phase==='collapse')){
+    const p=clamp((time-burst.at)/700,0,1);
+    if(p<1){
+      const [bx,by]=project(burst.x,burst.y);
+      ctx.save();ctx.globalAlpha=1-p;
+      text(feedback,bx,by-stackHeight(current)-74-p*32,19,'#a02b24');ctx.restore();
+    }
+  }
+  requestAnimationFrame(render);
+}
+stage.addEventListener('pointerdown',event=>{
+  if(event.button!==0||event.target!==canvas)return;
+  event.preventDefault();
+  if(begin(event.pointerId,performance.now())){
+    stage.focus({preventScroll:true});stage.setPointerCapture(event.pointerId);
+  }
+});
+stage.addEventListener('pointerup',event=>release(event.pointerId,performance.now()));
+for(const name of ['pointercancel','lostpointercapture'])stage.addEventListener(name,event=>{if(input===event.pointerId)cancel();});
+stage.addEventListener('contextmenu',event=>event.preventDefault());
+stage.addEventListener('selectstart',event=>event.preventDefault());
+canvas.addEventListener('dragstart',event=>event.preventDefault());
+window.addEventListener('keydown',event=>{
+  if(event.code!=='Space'||event.target.closest('button, a')||phase==='menu'||phase==='over')return;
+  event.preventDefault();
+  if(!event.repeat)begin('keyboard',performance.now());
+});
+window.addEventListener('keyup',event=>{if(event.code==='Space'&&input==='keyboard'){event.preventDefault();release('keyboard',performance.now());}});
+window.addEventListener('blur',cancel);
+$('start').onclick=()=>reset(true);
+$('restart').onclick=()=>{
+  reset();
+  $('heading').textContent='准备上桌';
+  $('message').textContent='长按游戏区域或空格键。蓄力越久，跳得越远。';
+  $('start').textContent='开始挑战';
+  $('pick-'+selectedCharacter).focus({preventScroll:true});
+};
+window.addEventListener('resize',resize);
+reset();
+resize();
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
