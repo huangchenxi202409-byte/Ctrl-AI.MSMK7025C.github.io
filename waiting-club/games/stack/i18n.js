@@ -23,8 +23,7 @@ window.I18N = {
       '下方 7 格都放满就要再来一轮,慢慢挑不着急~',
       '道具每关各能用 1 次:加双筷子(夹 3 张到暂存区)、喝口茶(撤回一步)、芥末冲一下(打乱牌堆)、加一个座位(下方多 1 格)。',
       '一共 2 关:第一关是练习;第二关开始计分,每消除 3 张得 1 分,全部清完再加 30 分,过关后积分才计入。',
-      '每攒满 50 积分可以转一次积分转盘,奖品是实物,转到后找店员兑换。',
-      '中途离开也没关系,进度会自动存好,回来点「继续上次的进度」就行。'
+      '中途离开也没关系,进度会自动存好,下次打开会接着玩。'
     ],
     gotIt: '知道啦',
 
@@ -61,7 +60,7 @@ window.I18N = {
     scoreHintClearMore: '清完这关,再获得一次抽奖机会',
     spinReady: '攒够 50 分啦,过关就能抽奖!',
     ruleTitle: '积分规则',
-    ruleList: ['第二关开始计分', '每消除 3 张一样的,得 1 分', '第二关全部清完,再加 30 分', '过关后积分才计入', '每满 50 分,可以抽奖一次'],
+    ruleList: ['第二关开始计分', '每消除 3 张一样的,得 1 分', '第二关全部清完,再加 30 分', '过关后积分才计入'],
     failPct: '清掉 {n}%',
     failPts: '本轮攒了 {n} 分',
     failNote: '过关后积分才计入,再来一轮吧~',
@@ -154,8 +153,7 @@ window.I18N = {
       'If all 7 slots fill up, you start a fresh round — take your time~',
       'Each item works once per stage: Chopsticks (move 3 tiles to the holding area), Sip of Tea (undo), Wasabi Kick (shuffle), Extra Seat (+1 slot).',
       'There are 2 stages. Stage 1 is practice. Stage 2 is scored: 1 point for every 3 tiles cleared, plus 30 points for clearing it all. Points count once you clear the stage.',
-      'Every 50 points gets you one spin of the Prize Wheel. Prizes are real — show the staff to redeem.',
-      "Need to step away? Progress saves automatically — tap \"Continue Last Game\" when you're back."
+      "Need to step away? Progress saves automatically and picks up where you left off."
     ],
     gotIt: 'Got it',
 
@@ -192,7 +190,7 @@ window.I18N = {
     scoreHintClearMore: 'Clear this stage for one more spin',
     spinReady: '50 points saved up — clear the stage to spin!',
     ruleTitle: 'Points',
-    ruleList: ['Points start in Stage 2', '1 point for every 3 matching tiles cleared', '+30 points for clearing all of Stage 2', 'Points count once you clear the stage', 'Every 50 points = one wheel spin'],
+    ruleList: ['Points start in Stage 2', '1 point for every 3 matching tiles cleared', '+30 points for clearing all of Stage 2', 'Points count once you clear the stage'],
     failPct: '{n}% cleared',
     failPts: '{n} pts saved this round',
     failNote: 'Points count once you clear the stage — go another round~',

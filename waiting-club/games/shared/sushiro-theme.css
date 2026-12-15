@@ -150,13 +150,16 @@ body.sr-stack .btn-primary{border:var(--sr-stroke) solid var(--sr-soy);box-shado
 body.sr-stack .btn-primary:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sr-red-dark)}
 body.sr-stack .btn-secondary{border:var(--sr-stroke) solid var(--sr-soy);color:var(--sr-soy);box-shadow:0 5px 0 rgba(91,58,41,.35)}
 body.sr-stack .btn-secondary:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(91,58,41,.35);background:var(--sr-cream-deep)}
-body.sr-stack .game-header{background:var(--sr-red);color:var(--sr-white);box-shadow:none;border-bottom:4px solid var(--sr-red-dark)}
-body.sr-stack .game-header .icon-btn{color:var(--sr-white)}
-body.sr-stack .hdr-logo{background:var(--sr-white);border-radius:50%;border:2px solid var(--sr-red-dark);padding:3px}
-body.sr-stack .level-name{color:var(--sr-white)}
-body.sr-stack .score-hint{color:rgba(255,255,255,.85)}
-body.sr-stack .progress{background:rgba(255,255,255,.3);border:2px solid var(--sr-red-dark);height:9px}
-body.sr-stack .progress i{background:var(--sr-mustard)}
+/* 消消樂:上方統一紅色條(logo + 壽司郎小遊戲),關卡資訊改成奶油色卡片 */
+body.sr-stack #app>.sr-header{flex:none;position:relative}
+body.sr-stack .game-header{height:auto;margin:10px 16px 0;padding:6px 8px;grid-template-columns:44px 1fr 44px;
+  background:var(--sr-white);color:var(--sr-ink);border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-s);box-shadow:var(--sr-shadow)}
+body.sr-stack .game-header .icon-btn{color:var(--sr-soy)}
+body.sr-stack .hdr-logo{display:none}
+body.sr-stack .level-name{color:var(--sr-ink)}
+body.sr-stack .score-hint:empty{display:none}
+body.sr-stack .progress{background:var(--sr-cream);border:2px solid var(--sr-soy);height:10px;width:min(190px,100%)}
+body.sr-stack .progress i{background:var(--sr-red)}
 body.sr-stack .slots-panel,body.sr-stack .props-panel{border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow)}
 body.sr-stack .slot::before{border:2px dashed rgba(91,58,41,.35);background:var(--sr-cream)}
 body.sr-stack .prop-btn{border:2px solid var(--sr-soy);border-radius:var(--sr-r-s);background:var(--sr-cream);box-shadow:0 3px 0 rgba(91,58,41,.3)}
@@ -165,7 +168,7 @@ body.sr-stack .prop-badge{border:1.5px solid var(--sr-soy)}
 body.sr-stack .modal-card{border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow),0 20px 50px rgba(0,0,0,.2)}
 body.sr-stack .modal-title{color:var(--sr-red-dark)}
 body.sr-stack .fact-bubble,body.sr-stack .toast{border:2px solid var(--sr-soy)}
-body.sr-stack #app.in-game .toolbar{color:var(--sr-white)}
+body.sr-stack #app.in-game .toolbar{color:var(--sr-white);z-index:60;top:calc(16px + env(safe-area-inset-top));right:12px}
 body.sr-stack #app.in-game .lang-btn span{opacity:.6}
 body.sr-stack #app.in-game .lang-btn span.on{color:var(--sr-white);opacity:1;text-decoration:underline;text-underline-offset:3px}
 
