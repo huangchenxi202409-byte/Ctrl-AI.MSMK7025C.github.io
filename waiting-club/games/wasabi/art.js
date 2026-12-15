@@ -1,6 +1,7 @@
 import {beltOffset, belts, board, foods, settings, tip} from './rules.js';
 
 const ink='#523B2E';
+let padX=0; // 畫面比遊戲區寬時，兩邊多出的寬度（遊戲單位）
 const otter=new Image();
 otter.src='./assets/otter.png';
 
@@ -95,22 +96,22 @@ function sushi(ctx,type,x,y,elapsed,label=true) {
 function drawTable(ctx,game){
  const gradient=ctx.createLinearGradient(0,0,0,board.height);
  gradient.addColorStop(0,'#F9D8A7');gradient.addColorStop(1,'#EAB985');
- ctx.fillStyle=gradient;ctx.fillRect(0,0,board.width,board.height);
+ ctx.fillStyle=gradient;ctx.fillRect(-padX,0,board.width+padX*2,board.height);
  const stage=settings(game.level);
  for(let row=0;row<belts.rows;row++){
   const y=belts.firstY-18+row*belts.spacing;
   ctx.save();
   ctx.translate(beltOffset(stage,row,game.elapsed),0);
-  box(ctx,17,y-9,326,62,11,row%2?'#E7B683':'#F1C699','#C99869');
-  line(ctx,[[24,y+41],[336,y+41]],'#CE9D73',1.2);
+  box(ctx,17-padX,y-9,326+padX*2,62,11,row%2?'#E7B683':'#F1C699','#C99869');
+  line(ctx,[[24-padX,y+41],[336+padX,y+41]],'#CE9D73',1.2);
   if(stage.beltRate){
-   for(let x=25;x<336;x+=20) line(ctx,[[x,y+43],[x,y+49]],'#B38464',1.4);
+   for(let x=25-Math.ceil(padX/20)*20;x<336+padX;x+=20) line(ctx,[[x,y+43],[x,y+49]],'#B38464',1.4);
   }
   ctx.restore();
  }
- box(ctx,0,0,360,66,0,'#BC3034');
- for(let x=0;x<360;x+=24) line(ctx,[[x,0],[x,66]],'#AB2B31',1);
- box(ctx,0,61,360,8,0,'#813A31');
+ box(ctx,-padX,0,360+padX*2,66,0,'#BC3034');
+ for(let x=-Math.ceil(padX/24)*24;x<360+padX;x+=24) line(ctx,[[x,0],[x,66]],'#AB2B31',1);
+ box(ctx,-padX,61,360+padX*2,8,0,'#813A31');
  oval(ctx,180,79,57,12,'#784C3E50');
 }
 
@@ -151,6 +152,20 @@ function chopsticks(ctx,game) {
 
 export function onMascotReady(callback) {
  if(!otter.complete) otter.addEventListener("load",callback,{once:true});
+ redraw=callback;
+}
+let redraw=null, watched=null;
+// 讓畫布跟畫框一樣大小，避免兩邊留空
+function fitCanvas(canvas){
+ if(watched!==canvas && typeof ResizeObserver!=='undefined'){
+  watched=canvas;
+  new ResizeObserver(()=>{ if(redraw) redraw(); }).observe(canvas.parentElement||canvas);
+ }
+ const box=(canvas.parentElement||canvas).getBoundingClientRect();
+ if(!box.width||!box.height) return;
+ const dpr=Math.min(window.devicePixelRatio||1,3);
+ const w=Math.round(box.width*dpr), h=Math.round(box.height*dpr);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
 }
 
 function drawSmoke(ctx,game,reduced) {
@@ -163,7 +178,7 @@ function drawSmoke(ctx,game,reduced) {
  ctx.save();
  ctx.globalAlpha=opacity;
  ctx.fillStyle=fog;
- ctx.fillRect(0,103,board.width,board.height-103);
+ ctx.fillRect(-padX,103,board.width+padX*2,board.height-103);
  for(let i=0;i<9;i++){
   const x=20+(i%3)*155+(reduced?0:Math.sin(game.elapsed*2+i)*22);
   const y=184+Math.floor(i/3)*85;
@@ -173,7 +188,12 @@ function drawSmoke(ctx,game,reduced) {
 }
 
 export function render(ctx,game,tone,reduced) {
- ctx.setTransform(ctx.canvas.width/board.width,0,0,ctx.canvas.height/board.height,0,0);
+ fitCanvas(ctx.canvas);
+ const scale=Math.min(ctx.canvas.width/board.width,ctx.canvas.height/board.height);
+ padX=Math.max(0,(ctx.canvas.width/scale-board.width)/2);
+ const extraY=Math.max(0,ctx.canvas.height/scale-board.height);
+ ctx.setTransform(scale,0,0,scale,padX*scale,extraY*scale/2);
+ if(extraY){ctx.fillStyle='#EAB985';ctx.fillRect(-padX,-extraY,board.width+padX*2,board.height+extraY*2);}
  ctx.lineJoin='round';
  ctx.lineCap='round';
  drawTable(ctx,game);

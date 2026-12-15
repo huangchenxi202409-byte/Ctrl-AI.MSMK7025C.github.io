@@ -193,9 +193,9 @@ function applyStaticI18n(){
 const GAMES = [
   {id:'wasabi', name:'芥末剛剛好', en:'Wasabi Perfect', desc:'指針入綠點就擠，考你時機。', enDesc:'Hit the button when the needle enters the green zone.', icon:'芥', c1:'#7FB069', c2:'#4E7C3A', tag:'時機/Timing', drop:['軍艦'], src:'games/wasabi/index.html', img:'assets/sushi/s6.jpg'},
   {id:'catch',  name:'壽司大捕撈', en:'Sushi Catch', desc:'落筷夾對壽司，小心炸彈扣時間。', enDesc:'Catch the right sushi, avoid bombs that cost time.', icon:'撈', c1:'#E9A23B', c2:'#C97A1E', tag:'反應/Reflex', drop:['刺身'], src:'games/wasabi/catch.html', img:'assets/sushi/u3.jpg'},
-  {id:'stack',  name:'壽司消消樂（Q版）', en:'Sushi Stack (Cartoon)', desc:'三張同款就消除，羊了个羊式challenge。', enDesc:'Match three identical tiles to clear them all.', icon:'消', c1:'#C0392B', c2:'#8E2B20', tag:'三消/Match', drop:['握壽司','卷物'], src:'games/stack/index.html', img:'assets/sushi/u1.jpg'},
+  {id:'stack',  name:'壽司消消樂', en:'Sushi Stack', style:'卡通風/Cartoon', desc:'三張同款就消除，羊了个羊式challenge。', enDesc:'Match three identical tiles to clear them all.', icon:'消', c1:'#C0392B', c2:'#8E2B20', tag:'三消/Match', drop:['握壽司','卷物'], src:'games/stack/index.html', img:'assets/sushi/u1.jpg'},
   {id:'merge',  name:'合成大壽司', en:'Sushi Merge', desc:'相同食材碰撞升級，合成大拼盤。', enDesc:'Merge identical ingredients into a giant sushi platter.', icon:'合', c1:'#D98C3F', c2:'#A96528', tag:'合成/Merge', dropPlate:['gold','black'], src:'games/merge/index.html', img:'assets/sushi/u2.jpg'},
-  {id:'catchplate',name:'Catch the Sushi（寫實版）', en:'Catch the Sushi (Realistic)', desc:'點壽司收進托盤，三盤同款就消除。', enDesc:'Click sushi into your tray — match three to clear.', icon:'盤', c1:'#2E7D5B', c2:'#1E5E42', tag:'三消/Match', drop:['握壽司','卷物'], src:'games/hcx-sushiro/index.html', img:'assets/sushi/s5.jpg'},
+  {id:'catchplate',name:'Catch the Sushi', en:'Catch the Sushi', style:'實拍風/Photo', desc:'點壽司收進托盤，三盤同款就消除。', enDesc:'Click sushi into your tray — match three to clear.', icon:'盤', c1:'#2E7D5B', c2:'#1E5E42', tag:'三消/Match', drop:['握壽司','卷物'], src:'games/hcx-sushiro/index.html', img:'assets/sushi/s5.jpg'},
   {id:'carousel',name:'迴轉抓壽司', en:'Carousel Catch', desc:'看準顧客想吃的，從輸送帶抓對那盤。', enDesc:'Grab the plate customers want off the conveyor belt.', icon:'迴', c1:'#4A90A4', c2:'#2E6B7C', tag:'反應/Reflex', drop:['握壽司'], src:'games/sushiro-play/index.html#catch', img:'assets/sushi/u4.jpg'},
   {id:'kitchen',name:'壽司小廚房', en:'Sushi Kitchen', desc:'當個板前，按訂單捏出壽司。', enDesc:'Be the chef — make sushi to fulfil orders.', icon:'廚', c1:'#7C6BB0', c2:'#58498A', tag:'經營/Chef', drop:['熟食','甜品'], src:'games/sushiro-play/index.html#kitchen', img:'assets/sushi/s4.jpg'},
   {id:'checkout',name:'疊盤子結帳', en:'Plate Checkout', desc:'算對客人吃掉的盤子，準時結帳。', enDesc:'Count the plates and check out correctly.', icon:'帳', c1:'#3F8A6B', c2:'#276A4E', tag:'心算/Math', dropPlate:['gold','black'], src:'games/sushiro-play/index.html#checkout', img:'assets/sushi/u6.jpg'},
@@ -980,7 +980,7 @@ function setParty(n){ party=n; renderQueue(); }
 function renderGames(){
   document.getElementById('gameGrid').innerHTML=GAMES.map(g=>
     `<button class="gcard" onclick="openGame('${g.id}')">
-      <div class="gcover" style="background:linear-gradient(135deg,${g.c1},${g.c2})"><img class="gcover-photo" src="${g.img}" alt=""><div class="gcover-shade"></div><span class="badge">${lang==='en'?g.tag.split('/')[1]||g.tag:g.tag.split('/')[0]}</span><span class="gc-icon">${g.icon}</span></div>
+      <div class="gcover" style="background:linear-gradient(135deg,${g.c1},${g.c2})"><img class="gcover-photo" src="${g.img}" alt=""><div class="gcover-shade"></div><span class="badge">${lang==='en'?g.tag.split('/')[1]||g.tag:g.tag.split('/')[0]}</span>${g.style?`<span class="badge badge-style">${lang==='en'?g.style.split('/')[1]:g.style.split('/')[0]}</span>`:''}<span class="gc-icon">${g.icon}</span></div>
       <div class="ginfo"><b>${gname(g)}</b><span>${gdesc(g)}</span><div class="gbest">${t('game.best')} ${S.best[g.id]||0} · ${g.en}</div></div>
     </button>`).join('');
 }
@@ -1149,6 +1149,7 @@ function openGame(id){
   document.getElementById('gBest').textContent=t('game.best')+' '+(S.best[id]||0);
   document.getElementById('gameOv').classList.add('on');
   const frame=document.getElementById('gameFrame');
+  frame.style.display='';
   const player=document.createElement('iframe');
   player.title=gname(g);
   player.allow='autoplay; fullscreen';
@@ -1164,7 +1165,7 @@ function openGame(id){
 }
 function closeGameFrameOnly(){
   activeRound=null; claimGameId=null;
-  const frame=document.getElementById('gameFrame'); if(frame) frame.innerHTML='';
+  const frame=document.getElementById('gameFrame'); if(frame){ frame.innerHTML=''; frame.style.display=''; }
   document.getElementById('gameBody').style.display='none';
   document.getElementById('gClaim').style.display='none';
   document.getElementById('gameOv').classList.remove('on');
@@ -1178,7 +1179,7 @@ function claimGame(){
   if(!activeRound?.result) return;
   const {g,r}=activeRound.result;
   activeRound=null; claimGameId=null;
-  const frame=document.getElementById('gameFrame'); if(frame) frame.innerHTML='';
+  const frame=document.getElementById('gameFrame'); if(frame){ frame.innerHTML=''; frame.style.display='none'; }
   document.getElementById('gClaim').style.display='none';
   // 結算頁
   const body=document.getElementById('gameBody');

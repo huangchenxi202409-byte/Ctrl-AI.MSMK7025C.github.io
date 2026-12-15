@@ -1211,3 +1211,6 @@ main{padding-bottom:42px}
 .award-glow:before,.award-glow:after{font-size:16px}
 .award-glow img{filter:drop-shadow(0 4px 3px #190d0e66)}
 @media(max-width:345px){.award-tile span{font-size:10px}.award-tile b{font-size:12px}.master-medal b{font-size:15px}}
+
+/* 第二個標籤（畫風），放在玩法標籤下面 */
+.gcover .badge.badge-style{top:30px;background:rgba(230,0,18,.82)}
