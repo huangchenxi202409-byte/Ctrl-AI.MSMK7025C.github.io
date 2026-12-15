@@ -1214,3 +1214,8 @@ main{padding-bottom:42px}
 
 /* 第二個標籤（畫風），放在玩法標籤下面 */
 .gcover .badge.badge-style{top:30px;background:rgba(230,0,18,.82)}
+/* 遊戲卡：封面一律貼頂，同一行的卡片對齊；「最佳」那行貼底 */
+.gcard{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:0;width:100%}
+.gcard .gcover{flex:none;width:100%}
+.gcard .ginfo{flex:1;display:flex;flex-direction:column;width:100%}
+.gcard .ginfo .gbest{margin-top:auto}
