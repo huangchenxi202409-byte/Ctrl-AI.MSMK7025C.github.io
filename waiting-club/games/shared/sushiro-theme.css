@@ -1,0 +1,263 @@
+/* =========================================================
+   壽司郎小遊戲 · 統一畫風（試做）
+   以「迴轉抓壽司 / 壽司小廚房 / 疊盤子結帳」為基準：
+   奶油底、3px 醬油棕描邊、紅色膠囊按鈕（下緣厚邊）、紅色頂欄 + 圓形 logo
+   角色仍用官方「だっこずし」素材，不重畫
+   ========================================================= */
+:root{
+  --sr-red:#e60012; --sr-red-dark:#b3000e; --sr-white:#fff;
+  --sr-cream:#fff6e6; --sr-cream-deep:#ffe9c7;
+  --sr-soy:#5b3a29; --sr-ink:#2b1d16; --sr-muted:#7a6355;
+  --sr-nori:#2f5d3a; --sr-mustard:#f2c230; --sr-salmon:#ff8a5b;
+  --sr-stroke:3px; --sr-r-s:16px; --sr-r-m:22px;
+  --sr-shadow:0 4px 0 rgba(91,58,41,.18);
+  --sr-font:"PingFang HK","PingFang SC","Noto Sans TC","Microsoft JhengHei","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+
+/* ---------- 共用：頂欄 ---------- */
+.sr-header{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;
+  min-height:64px;padding:8px 16px;background:var(--sr-red);color:var(--sr-white);
+  border-bottom:4px solid var(--sr-red-dark);font-family:var(--sr-font);
+}
+.sr-logo{width:46px;height:46px;flex:none;border-radius:50%;background:var(--sr-white);
+  border:2px solid var(--sr-red-dark);padding:3px;display:grid;place-items:center}
+.sr-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.sr-tag{font-size:.8rem;font-weight:800;background:rgba(255,255,255,.18);padding:3px 12px;border-radius:999px;white-space:nowrap}
+.sr-header .sr-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.sr-header .sr-right button{background:transparent;color:var(--sr-white);border:2px solid rgba(255,255,255,.75);
+  border-radius:999px;min-height:38px;padding:4px 12px;font-weight:800;font-size:.85rem;box-shadow:none}
+
+/* ---------- 共用：元件 ---------- */
+.sr-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 22px;
+  border:var(--sr-stroke) solid var(--sr-soy);border-radius:999px;background:var(--sr-red);color:var(--sr-white);
+  font-family:var(--sr-font);font-weight:800;font-size:1.05rem;letter-spacing:.02em;text-indent:0;
+  box-shadow:0 5px 0 var(--sr-red-dark);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease;
+}
+.sr-btn:active{transform:translateY(4px) scale(.98,.95);box-shadow:0 1px 0 var(--sr-red-dark)}
+.sr-btn-ghost{background:var(--sr-white);color:var(--sr-soy);box-shadow:0 5px 0 rgba(91,58,41,.35)}
+.sr-card{background:var(--sr-white);border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow)}
+
+/* =========================================================
+   合成大壽司
+   ========================================================= */
+body.sr-merge{background:var(--sr-cream);font-family:var(--sr-font);color:var(--sr-ink);padding:0 0 30px;display:block}
+body.sr-merge .app{margin:0 auto;padding:16px 14px 0}
+body.sr-merge .top{display:block;text-align:left;margin-bottom:12px}
+body.sr-merge h1{font-family:var(--sr-font);letter-spacing:0;text-indent:0;color:var(--sr-ink);font-size:clamp(1.4rem,5vw,1.9rem);font-weight:900}
+body.sr-merge .tag{display:block;text-align:left;color:var(--sr-muted);font-size:.85rem;padding:2px 0 0}
+body.sr-merge .tag br{display:none}
+body.sr-merge .stage{border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow);background:var(--sr-cream-deep)}
+body.sr-merge .stage.danger{border-color:var(--sr-red);box-shadow:0 4px 0 rgba(230,0,18,.3)}
+body.sr-merge .overlay{background:rgba(255,246,230,.88);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.sr-merge .ov-card{border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow);background:var(--sr-white)}
+body.sr-merge .ov-card h2{font-family:var(--sr-font);letter-spacing:0;text-indent:0;color:var(--sr-red-dark);font-size:1.5rem;font-weight:900}
+body.sr-merge .ov-sub,body.sr-merge .rules li{color:var(--sr-muted);font-size:.85rem}
+body.sr-merge .rules li::before{background:var(--sr-mustard);box-shadow:0 0 0 2px var(--sr-soy);width:6px;height:6px}
+body.sr-merge .rules b{color:var(--sr-red-dark)}
+body.sr-merge .diff-btn{border:2px solid var(--sr-soy);border-radius:var(--sr-r-s);background:var(--sr-white);color:var(--sr-soy);font-size:.85rem;box-shadow:0 3px 0 rgba(91,58,41,.25)}
+body.sr-merge .diff-btn small{color:var(--sr-muted)}
+body.sr-merge .diff-btn.on{background:var(--sr-cream-deep);border-color:var(--sr-red);color:var(--sr-red-dark);box-shadow:0 3px 0 var(--sr-red-dark)}
+body.sr-merge .btn{border:var(--sr-stroke) solid var(--sr-soy);border-radius:999px;background:var(--sr-red);font-size:1.05rem;letter-spacing:.04em;text-indent:0;padding:12px 0;box-shadow:0 5px 0 var(--sr-red-dark)}
+body.sr-merge .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sr-red-dark)}
+body.sr-merge .card{background:var(--sr-white);border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-s);box-shadow:var(--sr-shadow)}
+body.sr-merge .card h3{color:var(--sr-muted);font-size:.72rem;letter-spacing:.06em;font-weight:800}
+body.sr-merge .stat .k{color:var(--sr-muted);font-size:.8rem}
+body.sr-merge .stat .v{color:var(--sr-ink);font-size:1.3rem}
+body.sr-merge .stat .v.small{color:var(--sr-soy);font-size:1.05rem}
+body.sr-merge .touch button{border:var(--sr-stroke) solid var(--sr-soy);border-radius:999px;background:var(--sr-white);color:var(--sr-soy);font-weight:800;box-shadow:0 4px 0 rgba(91,58,41,.35);border-bottom-width:var(--sr-stroke)}
+body.sr-merge .touch button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(91,58,41,.35);background:var(--sr-cream-deep)}
+body.sr-merge .touch button.primary{background:var(--sr-red);color:var(--sr-white);border-color:var(--sr-soy);box-shadow:0 4px 0 var(--sr-red-dark)}
+body.sr-merge .hint{color:var(--sr-muted);font-size:.8rem}
+body.sr-merge .hint kbd,body.sr-merge .rules .k{background:var(--sr-white);border:2px solid var(--sr-soy);border-radius:6px;color:var(--sr-soy);font-weight:800}
+
+/* =========================================================
+   芥末剛剛好
+   ========================================================= */
+body.sr-wasabi{background:var(--sr-cream);font-family:var(--sr-font);color:var(--sr-ink)}
+body.sr-wasabi .game{min-height:auto;padding-top:10px;font-family:var(--sr-font)}
+body.sr-wasabi .masthead{justify-content:flex-end}
+body.sr-wasabi .masthead .brand{display:none}
+body.sr-wasabi .sound{border:2px solid var(--sr-soy);background:var(--sr-white);color:var(--sr-soy);font-weight:800;box-shadow:0 3px 0 rgba(91,58,41,.3);min-height:38px}
+body.sr-wasabi .heading{text-align:left}
+body.sr-wasabi .heading p{color:var(--sr-red-dark);letter-spacing:.08em;font-size:.72rem}
+body.sr-wasabi .heading h1{color:var(--sr-ink);font-size:clamp(1.4rem,5vw,1.9rem);letter-spacing:0;font-weight:900}
+body.sr-wasabi .heading > span{color:var(--sr-muted);font-size:.85rem}
+body.sr-wasabi .scorecard{background:var(--sr-white);border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-s);box-shadow:var(--sr-shadow)}
+body.sr-wasabi .scorecard strong{color:var(--sr-ink)}
+body.sr-wasabi .stat-label,body.sr-wasabi .scorecard small{color:var(--sr-muted)}
+body.sr-wasabi .full-heart{color:var(--sr-red)}
+body.sr-wasabi .level{background:var(--sr-white);color:var(--sr-nori);border:2px solid var(--sr-nori)}
+body.sr-wasabi .combo{background:var(--sr-mustard);color:var(--sr-ink);border:2px solid var(--sr-soy)}
+body.sr-wasabi .feedback{color:var(--sr-soy)}
+body.sr-wasabi .art{border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow);background-color:var(--sr-cream-deep);background-image:radial-gradient(rgba(91,58,41,.14) 1.3px,transparent 1.3px)}
+body.sr-wasabi .track-caption{color:var(--sr-muted)}
+body.sr-wasabi .track{border:2px solid var(--sr-soy);background:var(--sr-white);box-shadow:none;height:22px}
+body.sr-wasabi #zone{background:var(--sr-nori);border:0;opacity:.85}
+body.sr-wasabi #pointer{background:var(--sr-red);box-shadow:0 0 0 2px var(--sr-soy);top:-6px;height:30px}
+body.sr-wasabi .primary{border:var(--sr-stroke) solid var(--sr-soy);border-radius:999px;background:var(--sr-red);box-shadow:0 5px 0 var(--sr-red-dark);font-weight:900}
+body.sr-wasabi .primary:active{background:var(--sr-red);transform:translateY(4px);box-shadow:0 1px 0 var(--sr-red-dark)}
+body.sr-wasabi .result{background:var(--sr-white);border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow)}
+body.sr-wasabi .result p{color:var(--sr-muted)}
+body.sr-wasabi .result h2{color:var(--sr-red-dark)}
+body.sr-wasabi .result-scores div{background:var(--sr-cream);border:2px solid var(--sr-soy);border-radius:var(--sr-r-s)}
+
+/* =========================================================
+   壽司跳一跳
+   ========================================================= */
+body.sr-hop{background:var(--sr-cream);color:var(--sr-ink);font-family:var(--sr-font)}
+body.sr-hop > header:not(.sr-header){display:none}
+body.sr-hop main{padding-top:16px}
+body.sr-hop h1{font-size:clamp(1.4rem,5vw,1.9rem);letter-spacing:0;font-weight:900;color:var(--sr-ink)}
+body.sr-hop .intro,body.sr-hop .status,body.sr-hop .legend{color:var(--sr-muted)}
+body.sr-hop .scores div{border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-s);background:var(--sr-white);box-shadow:var(--sr-shadow)}
+body.sr-hop .scores span{color:var(--sr-muted)}
+body.sr-hop .stage{border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow);background:var(--sr-cream-deep)}
+body.sr-hop .overlay{background:rgba(255,246,230,.55)}
+body.sr-hop .card{background:var(--sr-white);border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow)}
+body.sr-hop .card h2{color:var(--sr-red-dark);font-weight:900}
+body.sr-hop .card p{color:var(--sr-muted)}
+body.sr-hop .primary,body.sr-hop .secondary{border:var(--sr-stroke) solid var(--sr-soy);min-height:46px;padding:8px 20px}
+body.sr-hop .primary{background:var(--sr-red);box-shadow:0 5px 0 var(--sr-red-dark);font-size:1.05rem}
+body.sr-hop .primary:hover{background:var(--sr-red)}
+body.sr-hop .secondary{background:var(--sr-white);color:var(--sr-soy);box-shadow:0 5px 0 rgba(91,58,41,.35)}
+body.sr-hop .primary:active,body.sr-hop .secondary:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(91,58,41,.35)}
+body.sr-hop .character{border:2px solid var(--sr-soy);border-radius:var(--sr-r-s);background:var(--sr-white);font-weight:800;color:var(--sr-soy)}
+body.sr-hop .character[aria-pressed=true]{border:var(--sr-stroke) solid var(--sr-red);background:var(--sr-cream-deep);color:var(--sr-red-dark);padding:4px 1px 5px}
+body.sr-hop .instructions{background:var(--sr-cream);border:2px solid var(--sr-soy);border-radius:var(--sr-r-s);color:var(--sr-soy)}
+body.sr-hop .instructions summary{color:var(--sr-soy)}
+body.sr-hop .gauge{border:2px solid var(--sr-soy);background:var(--sr-white);height:22px}
+body.sr-hop .fill{background:linear-gradient(90deg,var(--sr-mustard),var(--sr-red))}
+body.sr-hop .plate-timer{border:2px solid var(--sr-soy);border-radius:var(--sr-r-s);background:var(--sr-white);color:var(--sr-soy)}
+body.sr-hop .pip{border-color:var(--sr-soy)}
+body.sr-hop kbd{border:2px solid var(--sr-soy);background:var(--sr-white);color:var(--sr-soy);font-weight:800}
+body.sr-hop .status a{color:var(--sr-red-dark);font-weight:800}
+
+/* =========================================================
+   壽司消消樂（Q版）—— 全屏版面，保留原排版，只換配色/描邊/按鈕
+   ========================================================= */
+body.sr-stack{
+  --brand-red:var(--sr-red); --brand-red-dark:var(--sr-red-dark);
+  --bg:var(--sr-cream); --panel:var(--sr-white); --text:var(--sr-ink); --text-soft:var(--sr-muted);
+  --border:var(--sr-soy); --key:var(--sr-cream); --display:var(--sr-font); --font:var(--sr-font);
+  --tile-line:var(--sr-soy);
+}
+body.sr-stack .hero{border-bottom:4px solid var(--sr-red-dark)}
+body.sr-stack .logo{filter:none;background:var(--sr-white);border:3px solid var(--sr-red-dark);border-radius:50%;padding:14px;width:132px}
+body.sr-stack .btn{border:var(--sr-stroke) solid var(--sr-soy);border-radius:999px}
+body.sr-stack .btn-primary{border:var(--sr-stroke) solid var(--sr-soy);box-shadow:0 5px 0 var(--sr-red-dark)}
+body.sr-stack .btn-primary:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sr-red-dark)}
+body.sr-stack .btn-secondary{border:var(--sr-stroke) solid var(--sr-soy);color:var(--sr-soy);box-shadow:0 5px 0 rgba(91,58,41,.35)}
+body.sr-stack .btn-secondary:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(91,58,41,.35);background:var(--sr-cream-deep)}
+body.sr-stack .game-header{background:var(--sr-red);color:var(--sr-white);box-shadow:none;border-bottom:4px solid var(--sr-red-dark)}
+body.sr-stack .game-header .icon-btn{color:var(--sr-white)}
+body.sr-stack .hdr-logo{background:var(--sr-white);border-radius:50%;border:2px solid var(--sr-red-dark);padding:3px}
+body.sr-stack .level-name{color:var(--sr-white)}
+body.sr-stack .score-hint{color:rgba(255,255,255,.85)}
+body.sr-stack .progress{background:rgba(255,255,255,.3);border:2px solid var(--sr-red-dark);height:9px}
+body.sr-stack .progress i{background:var(--sr-mustard)}
+body.sr-stack .slots-panel,body.sr-stack .props-panel{border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow)}
+body.sr-stack .slot::before{border:2px dashed rgba(91,58,41,.35);background:var(--sr-cream)}
+body.sr-stack .prop-btn{border:2px solid var(--sr-soy);border-radius:var(--sr-r-s);background:var(--sr-cream);box-shadow:0 3px 0 rgba(91,58,41,.3)}
+body.sr-stack .prop-btn:active{transform:translateY(3px);box-shadow:none;background:var(--sr-cream-deep)}
+body.sr-stack .prop-badge{border:1.5px solid var(--sr-soy)}
+body.sr-stack .modal-card{border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow),0 20px 50px rgba(0,0,0,.2)}
+body.sr-stack .modal-title{color:var(--sr-red-dark)}
+body.sr-stack .fact-bubble,body.sr-stack .toast{border:2px solid var(--sr-soy)}
+body.sr-stack #app.in-game .toolbar{color:var(--sr-white)}
+body.sr-stack #app.in-game .lang-btn span{opacity:.6}
+body.sr-stack #app.in-game .lang-btn span.on{color:var(--sr-white);opacity:1;text-decoration:underline;text-underline-offset:3px}
+
+/* =========================================================
+   一日店長 —— 頂欄換成紅色 + logo，按鈕/卡片/對話框套統一描邊；店內場景圖保留
+   ========================================================= */
+body.sr-master{background:var(--sr-cream);color:var(--sr-ink);font-family:var(--sr-font)}
+body.sr-master #shell{font-family:var(--sr-font)}
+body.sr-master .top{background:var(--sr-red);border-bottom:4px solid var(--sr-red-dark);color:var(--sr-white);grid-template-columns:auto 1fr auto;gap:10px}
+body.sr-master .top #lobby{display:none}
+body.sr-master .top .brand{display:flex;align-items:center;gap:10px;text-align:left;color:var(--sr-white);font-size:1rem;letter-spacing:.02em}
+body.sr-master .top .brand small{display:inline-block;margin:0;font-size:.8rem;font-weight:800;letter-spacing:0;background:rgba(255,255,255,.18);padding:3px 12px;border-radius:999px}
+body.sr-master .top .brand > span:first-child{display:none}
+body.sr-master .top-right button{background:transparent;color:var(--sr-white);border:2px solid rgba(255,255,255,.75);border-radius:999px;box-shadow:none}
+body.sr-master button{border:2px solid var(--sr-soy);box-shadow:0 3px 0 rgba(91,58,41,.45);border-radius:var(--sr-r-s)}
+body.sr-master button:active:not(:disabled){box-shadow:0 1px 0 rgba(91,58,41,.45)}
+body.sr-master .primary{background:var(--sr-red);border:var(--sr-stroke) solid var(--sr-soy);border-radius:999px;box-shadow:0 5px 0 var(--sr-red-dark);color:var(--sr-white)}
+body.sr-master .primary:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--sr-red-dark)}
+body.sr-master .profile span,body.sr-master .profile button{border:2px solid var(--sr-soy);background:var(--sr-white);color:var(--sr-soy)}
+body.sr-master .hero{border:var(--sr-stroke) solid var(--sr-soy);box-shadow:var(--sr-shadow)}
+body.sr-master .hero h1{color:var(--sr-red-dark)}
+body.sr-master .kicker{color:var(--sr-red-dark)}
+body.sr-master .shop-label{border:2px solid var(--sr-soy);background:var(--sr-white)}
+body.sr-master #menu button{background:var(--sr-white)}
+body.sr-master dialog{background:var(--sr-white);border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow)}
+body.sr-master dialog h2{color:var(--sr-red-dark)}
+body.sr-master #toast{background:var(--sr-ink);border:2px solid var(--sr-soy)}
+body.sr-master footer{color:var(--sr-muted)}
+
+/* =========================================================
+   Catch the Sushi（寫實版）—— 寿司和木桌保持寫實，只把按鈕/托盤/彈窗換成統一樣式
+   ========================================================= */
+body.sr-hcx{font-family:var(--sr-font)}
+body.sr-hcx .topPill,body.sr-hcx .iconbtn{background:var(--sr-white);border:2px solid var(--sr-soy);box-shadow:0 3px 0 rgba(91,58,41,.45);color:var(--sr-soy);font-family:var(--sr-font)}
+body.sr-hcx #tray{background:var(--sr-cream);border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow),0 10px 20px rgba(40,25,10,.3)}
+body.sr-hcx .slot{background:var(--sr-cream-deep);border:2px dashed rgba(91,58,41,.35);box-shadow:none}
+body.sr-hcx .tool{background:var(--sr-white);border:2px solid var(--sr-soy);border-radius:var(--sr-r-s);box-shadow:0 4px 0 rgba(91,58,41,.45);color:var(--sr-soy);font-family:var(--sr-font)}
+body.sr-hcx .tool:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(91,58,41,.45)}
+body.sr-hcx .tool .badge{background:var(--sr-red);border:1.5px solid var(--sr-soy);box-shadow:none}
+body.sr-hcx .overlay{background:rgba(43,29,22,.5)}
+body.sr-hcx .panel{background:var(--sr-white);border:var(--sr-stroke) solid var(--sr-soy);box-shadow:var(--sr-shadow),0 20px 50px rgba(20,15,10,.4)}
+body.sr-hcx .panel h2,body.sr-hcx .panel .title{color:var(--sr-red-dark)}
+body.sr-hcx .panel p,body.sr-hcx .panel .subtitle,body.sr-hcx .stat{color:var(--sr-muted)}
+body.sr-hcx .stat b{color:var(--sr-ink)}
+body.sr-hcx .btn{background:var(--sr-red);border:var(--sr-stroke) solid var(--sr-soy);box-shadow:0 5px 0 var(--sr-red-dark);font-family:var(--sr-font);letter-spacing:.02em}
+body.sr-hcx .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sr-red-dark)}
+body.sr-hcx .btn.ghost{background:var(--sr-white);color:var(--sr-soy);box-shadow:0 5px 0 rgba(91,58,41,.35)}
+body.sr-hcx .btn.ghost:active{box-shadow:0 1px 0 rgba(91,58,41,.35)}
+body.sr-hcx #toast{border:2px solid var(--sr-soy)}
+
+/* =========================================================
+   壽司大捕撈（與芥末剛剛好同一套 game.css）
+   ========================================================= */
+body.sr-catch{background:var(--sr-cream);color:var(--sr-ink);font-family:var(--sr-font)}
+body.sr-catch .game{font-family:var(--sr-font);padding-top:10px}
+body.sr-catch .masthead{justify-content:flex-end}
+body.sr-catch .masthead .brand{display:none}
+body.sr-catch .heading{text-align:left}
+body.sr-catch .heading p{color:var(--sr-red-dark)}
+body.sr-catch .heading h1{color:var(--sr-ink);font-size:clamp(1.4rem,5vw,1.9rem);letter-spacing:0;font-weight:900}
+body.sr-catch .heading span,body.sr-catch #hint{color:var(--sr-muted)}
+body.sr-catch .hud{gap:8px;background:none;border:0;box-shadow:none;padding:0}
+body.sr-catch .hud div{background:var(--sr-white);border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-s);box-shadow:var(--sr-shadow);color:var(--sr-muted)}
+body.sr-catch .hud div+div{border-left:var(--sr-stroke) solid var(--sr-soy)}
+body.sr-catch .hud strong{color:var(--sr-ink)}
+body.sr-catch .stage{border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow)}
+body.sr-catch .primary,body.sr-catch .secondary{border:var(--sr-stroke) solid var(--sr-soy);border-radius:999px}
+body.sr-catch .primary{background:var(--sr-red);color:var(--sr-white);box-shadow:0 5px 0 var(--sr-red-dark)}
+body.sr-catch .primary:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--sr-red-dark)}
+body.sr-catch .secondary{background:var(--sr-white);color:var(--sr-soy);box-shadow:0 5px 0 rgba(91,58,41,.35)}
+body.sr-catch .overlay{background:rgba(255,246,230,.7)}
+body.sr-catch .panel{background:var(--sr-white);border:var(--sr-stroke) solid var(--sr-soy);border-radius:var(--sr-r-m);box-shadow:var(--sr-shadow)}
+body.sr-catch .panel h2{color:var(--sr-red-dark)}
+body.sr-catch .panel .eyebrow,body.sr-catch .panel p{color:var(--sr-muted)}
+body.sr-catch #results div{background:var(--sr-cream);border:2px solid var(--sr-soy);border-radius:var(--sr-r-s)}
+body.sr-hcx #phone{background:var(--sr-cream)}
+body.sr-hcx #phone::before{background:radial-gradient(rgba(91,58,41,.12) 1.3px,transparent 1.3px) 0 0/14px 14px}
+body.sr-hcx .sr-header{position:relative;z-index:31;flex:0 0 auto}
+body.sr-hcx .panel .title{font-size:1.7rem;letter-spacing:0;text-shadow:none;font-weight:900;color:var(--sr-red-dark);margin-bottom:4px}
+body.sr-hcx .panel .subtitle{letter-spacing:0;font-weight:800;color:var(--sr-muted)}
+/* 竹簾換成淺色，配合奶油底 */
+body.sr-hcx #stage{margin-top:14px}
+body.sr-hcx #basket{
+  background:linear-gradient(180deg,#F6E3BE 0%,#EFD3A0 100%);
+  border:var(--sr-stroke) solid var(--sr-soy);box-shadow:var(--sr-shadow);border-radius:var(--sr-r-m);
+}
+body.sr-hcx #basket::before{
+  background:
+    linear-gradient(0deg,transparent 30%,rgba(91,58,41,.35) 30%,rgba(91,58,41,.35) 31.2%,transparent 31.2%),
+    linear-gradient(0deg,transparent 68%,rgba(91,58,41,.35) 68%,rgba(91,58,41,.35) 69.2%,transparent 69.2%),
+    repeating-linear-gradient(90deg,rgba(150,105,60,.22) 0 1px,transparent 1px 12px,rgba(150,105,60,.22) 12px 13px);
+}
+body.sr-hcx #basket::after{background:radial-gradient(ellipse 90% 60% at 50% -10%,rgba(255,255,255,.35),transparent 60%)}
+body.sr-hcx .basketStamp{opacity:.28}
+body.sr-hcx #scaleDeco{opacity:.55}
