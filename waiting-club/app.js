@@ -203,6 +203,9 @@ const GAMES = [
   {id:'master', name:'一日店長', en:'Sushi Master', desc:'捏一貫好壽司，招待今天的客人。', enDesc:'Make great sushi and serve today’s guests.', icon:'店', c1:'#B81D23', c2:'#8E1519', tag:'經營/Manage', drop:['熟食','甜品'], src:'games/sushi-master/index.html', img:'assets/sushi/s7.jpg'},
 ];
 
+// 已下架的遊戲（hidden）保留資料，舊紀錄仍可顯示，但不在遊戲中心出現
+const LISTED_GAMES = GAMES.filter(g=>!g.hidden);
+
 const PLATES = {
   red:   {name:'赤盤', en:'Red plate', price:12, color:'#D64545'},
   silver:{name:'銀盤', en:'Silver plate', price:16, color:'#AEB7C0'},
@@ -944,7 +947,7 @@ function renderHome(){
   } else {
     box.innerHTML = `<div class="empty"><svg class="glyph" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg><div><strong>${t('queue.title')}</strong><p>${t('home.noTicket')}</p></div><button class="btn-primary"  onclick="go('queue')">${t('home.takeNow')}<svg class="glyph" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button></div>`;
   }
-  document.getElementById('homeGames').innerHTML = GAMES.slice(0,5).map(g=>
+  document.getElementById('homeGames').innerHTML = LISTED_GAMES.slice(0,5).map(g=>
     `<button class="mini" onclick="openGame('${g.id}')"><div class="cover-mini"><img src="${g.img}" alt=""><svg class="glyph" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></div><div class="gn">${gname(g)}</div><div class="gd">${t('game.best')} ${S.best[g.id]||0}</div></button>`).join('');
   document.getElementById('homeLog').innerHTML = S.log.length? S.log.slice(0,4).map(logRow).join('') : `<div class="log-row"><div class="log-tx"><b>${t('home.noLog')}</b><span>${t('home.noLogSub')}</span></div></div>`;
 }
@@ -978,7 +981,7 @@ function renderQueue(){
 }
 function setParty(n){ party=n; renderQueue(); }
 function renderGames(){
-  document.getElementById('gameGrid').innerHTML=GAMES.map(g=>
+  document.getElementById('gameGrid').innerHTML=LISTED_GAMES.map(g=>
     `<button class="gcard" onclick="openGame('${g.id}')">
       <div class="gcover" style="background:linear-gradient(135deg,${g.c1},${g.c2})"><img class="gcover-photo" src="${g.img}" alt=""><div class="gcover-shade"></div><span class="badge">${lang==='en'?g.tag.split('/')[1]||g.tag:g.tag.split('/')[0]}</span>${g.style?`<span class="badge badge-style">${lang==='en'?g.style.split('/')[1]:g.style.split('/')[0]}</span>`:''}<span class="gc-icon">${g.icon}</span></div>
       <div class="ginfo"><b>${gname(g)}</b><span>${gdesc(g)}</span><div class="gbest">${t('game.best')} ${S.best[g.id]||0} · ${g.en}</div></div>
@@ -1142,6 +1145,20 @@ window.addEventListener('message',event=>{
   render();
 });
 
+// 遊戲內頂欄切換中/EN → 同步整個網站語言
+window.addEventListener('message',event=>{
+  const session=activeRound;
+  if(!session || event.source!==session.player.contentWindow)return;
+  const msg=event.data;
+  if(msg?.type!=='club-lang'||(msg.lang!=='zh'&&msg.lang!=='en')||msg.lang===lang)return;
+  lang=msg.lang; saveLang(); applyStaticI18n(); render();
+  const g=GAMES.find(x=>x.id===session.id);
+  if(g){ document.getElementById('gTitle').textContent=gname(g); session.player.title=gname(g); }
+  document.getElementById('gBest').textContent=t('game.best')+' '+(S.best[session.id]||0);
+  showRoundStatus();
+  renderMiniQueue();
+});
+
 function openGame(id){
   const g=GAMES.find(x=>x.id===id);
   claimGameId = id;
@@ -1155,7 +1172,9 @@ function openGame(id){
   player.allow='autoplay; fullscreen';
   const url=new URL(g.src,document.baseURI);
   const page=roundPages[gameIndex[id]];
-  player.srcdoc=page.replace('__GAME_PATH__',new URL('.',url).href).replace('__START_TAB__',url.hash.slice(1));
+  // 統一頂欄（logo + 壽司郎小遊戲 + 音效 + 暫停 + 中/EN）：在遊戲程式之前載入
+  const clubBar=`<script>window.CLUB_GAME=${gameIndex[id]};window.CLUB_LANG=${JSON.stringify(lang)};<\/script><script src="${new URL('games/shared/club-bar.js?v=20261216b',document.baseURI).href}"><\/script>`;
+  player.srcdoc=page.replace('__GAME_PATH__">',new URL('.',url).href+'">'+clubBar).replace('__START_TAB__',url.hash.slice(1));
   activeRound={player,id,seq:0,result:null};
   frame.replaceChildren(player);
   showRoundStatus();
